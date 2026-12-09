@@ -134,6 +134,18 @@ function label(m){return ({idle:'Bekle',wave:'El salla',bounce:'Zıpla',surprise
 function bg(t){let s=current(),g;if(s.background==='studio'){g=ctx.createLinearGradient(0,0,0,960);g.addColorStop(0,'#80614f');g.addColorStop(1,'#2d211d')}else if(s.background==='blue'){g=ctx.createLinearGradient(0,0,540,960);g.addColorStop(0,'#7cb9d1');g.addColorStop(1,'#243e68')}else if(s.background==='park'){g=ctx.createLinearGradient(0,0,0,960);g.addColorStop(0,'#9ed1a0');g.addColorStop(.58,'#5d9b69');g.addColorStop(.59,'#47704a');g.addColorStop(1,'#263c2d')}else if(s.background==='night'){g=ctx.createLinearGradient(0,0,0,960);g.addColorStop(0,'#121c3c');g.addColorStop(1,'#4b315c')}else{g='#d9dce2'}ctx.fillStyle=g;ctx.fillRect(0,0,540,960);
  if(s.background==='park'){ctx.fillStyle='#47704a';ctx.fillRect(0,650,540,310);for(let x=40;x<560;x+=120){ctx.fillStyle='#345a3b';ctx.beginPath();ctx.arc(x,480,85,0,7);ctx.fill();ctx.fillStyle='#654b36';ctx.fillRect(x-9,480,18,190)}}if(s.background==='night'){for(let x=15;x<540;x+=65){let h=150+(x*7%180);ctx.fillStyle='#202b48';ctx.fillRect(x,650-h,48,h);for(let y=675-h;y<640;y+=35){ctx.fillStyle='#f4d88a';ctx.fillRect(x+10,y,8,12);ctx.fillRect(x+28,y,8,12)}}}
  ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(270,830,145,30,0,0,Math.PI*2);ctx.fill();}
+function drawRigInScene(target,ms,scene){
+ const k=scene.intensity/100,phase=ms/1000*Math.PI*2,g=Math.sin(phase);
+ const mode=scene.motion;
+ let leftHip=0,rightHip=0,leftKnee=0,rightKnee=0;
+ if(mode==='walk'){leftHip=g*.34*k;rightHip=-g*.34*k;leftKnee=Math.max(0,-g)*.48*k;rightKnee=Math.max(0,g)*.48*k}
+ else if(mode==='dance'){leftHip=g*.25*k;rightHip=-g*.25*k;leftKnee=Math.max(0,-g)*.25*k;rightKnee=Math.max(0,g)*.25*k}
+ else if(mode==='bounce'){leftHip=Math.sin(phase*1.3)*.10*k;rightHip=-leftHip}
+ drawRigLeg(target,'left',leftHip,leftKnee,0);
+ drawRigLeg(target,'right',rightHip,rightKnee,0);
+ drawRigLayer(target,'torso.png');
+ drawRigLayer(target,'head_normal.png');
+}
 function draw(t){
   let s=current(),p=s.intensity/100;
   let phase=t/1000*Math.PI*2;
@@ -193,7 +205,11 @@ function draw(t){
   ctx.transform(1,0,depth,1,0,0);
   ctx.scale(scale*squash,scale*(2-squash));
 
-  if(hasImage){
+  if(Object.keys(rigImages).length===8){
+    // Katmanlı karakter ana sahneye bağlandı; sahne hareketi eklem açılarını sürer.
+    ctx.translate(-270,-720);
+    drawRigInScene(ctx,t,s);
+  }else if(hasImage){
     let maxW=390,maxH=700;
 
     if(s.camera==='close'){
