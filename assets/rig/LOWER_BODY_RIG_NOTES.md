@@ -24,3 +24,8 @@ A validation utility was added at `tools/validate_mico_rig_assets.py`. It checks
 An aligned eight-layer set was supplied to the working environment and passed basic checks: each PNG is 540×960, RGBA, contains transparency, and is non-empty. A neutral composite preview was generated and visually reviewed; the head, torso, two upper/lower leg chains and shoes form a coherent full-body silhouette. The torso still includes folded arms, so the current rig only targets lower-body movement.
 
 A self-contained local test package was assembled as `mico-rig-preview-v3.zip`, including the eight PNGs, the lower-body rig module, a browser preview page, and a neutral stack image. The PNGs are present in that downloadable package but have not been committed to this repository branch. The preview has not been run in a browser yet, and the joint pivots remain provisional pending motion review.
+
+
+## First motion proof — offline render
+
+A 12-frame walking preview was rendered from the eight aligned PNG layers using the current provisional hip/knee/ankle pivot estimates. The animated proof is included in the local package as `walk-test.gif` (and `walk-frame-01.jpg`). This verifies that the layer stack can be transformed into a walking-like sequence at image level. It is not yet a browser execution of `mico-lowerbody-rig.js`, and it does not prove the pivots are anatomically calibrated; visual seam review is still required. The head and torso remain stable while the legs move. The live app and its `index.html` remain untouched.
