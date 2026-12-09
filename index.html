@@ -290,12 +290,12 @@ function validateProject(data){
  });
 }
 document.getElementById('downloadProject').onclick=()=>{
- try{const data={format:'mico-studio-project',version:1,scenes};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mico-studio-proje.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus('Proje JSON dosyası indirildi.');}catch(e){setStatus('Proje dışa aktarılamadı.');}
+ try{const data={format:'mico-studio-project',version:2,scenes,rigJoints:jointValues()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mico-studio-proje.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus('Proje JSON dosyası indirildi.');}catch(e){setStatus('Proje dışa aktarılamadı.');}
 };
 document.getElementById('importProject').onclick=()=>document.getElementById('projectFile').click();
 document.getElementById('projectFile').onchange=async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
- try{const data=JSON.parse(await file.text());const next=validateProject(data);scenes=next;active=0;stop();syncUI();localStorage.setItem('mico-studio-scenes',JSON.stringify(scenes));setStatus('Proje içe aktarıldı: '+scenes.length+' sahne.');}
+ try{const data=JSON.parse(await file.text());const next=validateProject(data);scenes=next;if(data.rigJoints&&typeof data.rigJoints==='object')applyJointValues(data.rigJoints);active=0;stop();syncUI();localStorage.setItem('mico-studio-scenes',JSON.stringify(scenes));localStorage.setItem('mico-studio-joints',JSON.stringify(jointValues()));setStatus('Proje ve varsa rig eklem ayarları içe aktarıldı: '+scenes.length+' sahne.');}
  catch(err){setStatus(err.message||'Bu proje dosyası okunamadı.');}
  e.target.value='';
 };
