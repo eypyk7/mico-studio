@@ -276,12 +276,12 @@ function renderTimelineTime(globalMs){
  if(transition>0&&index<scenes.length-1){
   const remaining=Number(current().duration)*1000-local;
   if(remaining<transition){
-   const next=scenes[index+1],progress=Math.max(0,Math.min(1,(transition-remaining)/transition));
-   const previous=active,oldScene=current();
-   active=index+1;draw(0);const nextFrame=ctx.getImageData(0,0,540,960);
+   const progress=Math.max(0,Math.min(1,(transition-remaining)/transition));
+   const previous=active,buffer=document.createElement('canvas');buffer.width=540;buffer.height=960;
+   const bufferCtx=buffer.getContext('2d');
+   active=index+1;draw(0);bufferCtx.drawImage(canvas,0,0);
    active=previous;draw(local);
-   ctx.save();ctx.globalAlpha=progress;ctx.putImageData(nextFrame,0,0);ctx.restore();
-   active=previous;
+   ctx.save();ctx.globalAlpha=progress;ctx.drawImage(buffer,0,0);ctx.restore();
   }
  }
  const seconds=Math.min(Math.floor(globalMs/1000),Math.floor(totalDuration()/1000));
