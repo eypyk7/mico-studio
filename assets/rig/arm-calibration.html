@@ -1,62 +1,52 @@
 <!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MİÇO — Kol Eklem Kalibrasyonu</title>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MİÇO — Kol Parçası Kalibrasyonu</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#111722;color:#f4f6fa;font:15px system-ui;padding:16px}
-main{max-width:900px;margin:auto}h1{font-size:20px}p{color:#aeb9ca;line-height:1.5}
-.layout{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:16px;align-items:start}
-canvas{width:100%;height:auto;background:#252e40;border-radius:14px;border:1px solid #46516a}
-.panel{background:#1b2433;border:1px solid #364258;border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:grid;grid-template-columns:1fr 48px;gap:8px;margin:10px 0;font-size:13px;color:#c4cedd}
-input{grid-column:1/-1;width:100%;accent-color:#b8f36b}output{text-align:right;color:#b8f36b}
-button{background:#b8f36b;color:#15200c;border:0;border-radius:9px;padding:10px 13px;font-weight:700}
-.small{font-size:12px;color:#94a2b8}
-@media(max-width:680px){.layout{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;background:#111722;color:#f4f6fa;font:15px system-ui;padding:16px}main{max-width:900px;margin:auto}h1{font-size:20px}p{color:#aeb9ca;line-height:1.5}.layout{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:16px;align-items:start}canvas{width:100%;height:auto;background:#252e40;border-radius:14px;border:1px solid #46516a}.panel{background:#1b2433;border:1px solid #364258;border-radius:14px;padding:14px;margin-bottom:12px}label{display:grid;grid-template-columns:1fr 48px;gap:8px;margin:10px 0;font-size:13px;color:#c4cedd}input{grid-column:1/-1;width:100%;accent-color:#b8f36b}output{text-align:right;color:#b8f36b}button{background:#b8f36b;color:#15200c;border:0;border-radius:9px;padding:10px 13px;font-weight:700}.small{font-size:12px;color:#94a2b8}@media(max-width:680px){.layout{grid-template-columns:1fr}}
 </style>
-<main>
-<h1>MİÇO Studio — Kol eklemi kalibrasyonu</h1>
-<p>Bu araç yalnızca kol parçalarını test eder. Gövdeye bağlı son konumları göstermez; omuz, dirsek ve bilek açılarını ayrı ayrı deneyip uygun pozları belirlemek için hazırlanmıştır.</p>
+</head><body><main>
+<h1>MİÇO Studio — Kol parçası kalibrasyonu</h1>
+<p>Bu sayfa altı kol/ el PNG'sini ayrı ayrı görsel olarak kontrol eder. Kontrol noktaları ve pozlar yaklaşık başlangıç değerleridir; nötr kol çizimleri olmadan anatomik doğruluk iddia edilmez.</p>
 <div class="layout">
-  <canvas id="stage" width="540" height="760"></canvas>
-  <section>
-    <div class="panel"><b>Sol kol</b>
-      <label>Omuz <output id="lsv">0°</output><input id="ls" type="range" min="-90" max="90" value="0"></label>
-      <label>Dirsek <output id="lev">0°</output><input id="le" type="range" min="-120" max="120" value="0"></label>
-      <label>Bilek <output id="lwv">0°</output><input id="lw" type="range" min="-90" max="90" value="0"></label>
-    </div>
-    <div class="panel"><b>Sağ kol</b>
-      <label>Omuz <output id="rsv">0°</output><input id="rs" type="range" min="-90" max="90" value="0"></label>
-      <label>Dirsek <output id="rev">0°</output><input id="re" type="range" min="-120" max="120" value="0"></label>
-      <label>Bilek <output id="rwv">0°</output><input id="rw" type="range" min="-90" max="90" value="0"></label>
-    </div>
-    <div class="panel"><button id="wave">El sallama örneği</button> <button id="reset">Sıfırla</button><p class="small" id="status">Parçalar yükleniyor…</p></div>
-    <p class="small">Not: Kaynak parçalar bükülü kol pozundan kesildi. Bu nedenle açılar test amaçlıdır; eklem hizası ve örtüşme kontrolü için nötr kol çizimleri gereklidir.</p>
-  </section>
-</div>
-</main>
+<canvas id="stage" width="540" height="760"></canvas>
+<section>
+<div class="panel"><b>Sol kol</b>
+<label>Omuz <output id="lsv">0°</output><input id="ls" type="range" min="-90" max="90" value="0"></label>
+<label>Dirsek <output id="lev">0°</output><input id="le" type="range" min="-120" max="120" value="0"></label>
+<label>Bilek <output id="lwv">0°</output><input id="lw" type="range" min="-90" max="90" value="0"></label></div>
+<div class="panel"><b>Sağ kol</b>
+<label>Omuz <output id="rsv">0°</output><input id="rs" type="range" min="-90" max="90" value="0"></label>
+<label>Dirsek <output id="rev">0°</output><input id="re" type="range" min="-120" max="120" value="0"></label>
+<label>Bilek <output id="rwv">0°</output><input id="rw" type="range" min="-90" max="90" value="0"></label></div>
+<div class="panel"><button id="wave">El sallama pozu</button> <button id="reset">Sıfırla</button><p class="small" id="status">Altı parça yükleniyor…</p></div>
+<p class="small">Görsel inceleme notu: Kol parçaları bükülü kaynak pozundan çıkarılmıştır. Gövde PNG'sinde orijinal kollar bulunduğundan, parçaları doğrudan gövde üzerine bindirmek çift kol görüntüsü oluşturur. Bu araç ana karakter önizlemesi değildir.</p>
+</section></div></main>
 <script type="module">
 import { MicoArmRig } from "./mico-arm-rig.js";
 const canvas=document.querySelector("#stage"),ctx=canvas.getContext("2d");
 const rig=new MicoArmRig(ctx,{basePath:"./arm-parts/"});
-const controls={left:["ls","le","lw"],right:["rs","re","rw"]};
+const map={left:["ls","le","lw"],right:["rs","re","rw"]};
+function checker(){for(let y=0;y<760;y+=24)for(let x=0;x<540;x+=24){ctx.fillStyle=((x/24+y/24)%2)?"#303b50":"#293447";ctx.fillRect(x,y,24,24)}}
 function render(){
- ctx.clearRect(0,0,540,760);ctx.fillStyle="#252e40";ctx.fillRect(0,0,540,760);
- ctx.strokeStyle="#56637a";ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(270,40);ctx.lineTo(270,720);ctx.stroke();ctx.setLineDash([]);
- ctx.fillStyle="#66758e";ctx.fillRect(180,145,180,260);ctx.fillStyle="#aeb9ca";ctx.font="16px system-ui";ctx.fillText("Gövde referans alanı",185,435);
+ checker();
+ ctx.strokeStyle="#65748e";ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(270,20);ctx.lineTo(270,740);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#aeb9ca";ctx.font="13px system-ui";ctx.fillText("SOL KOL",22,28);ctx.fillText("SAĞ KOL",420,28);
  if(rig.ready)rig.drawAll();
 }
 function update(){
- for(const [side,ids] of Object.entries(controls)){
-  const vals=ids.map(id=>Number(document.getElementById(id).value));
-  ids.forEach((id,i)=>document.getElementById(id+"v").textContent=vals[i]+"°");
-  rig.setPose(side,{shoulder:vals[0]*Math.PI/180,elbow:vals[1]*Math.PI/180,wrist:vals[2]*Math.PI/180});
+ for(const [side,ids] of Object.entries(map)){
+  const v=ids.map(id=>Number(document.getElementById(id).value));
+  ids.forEach((id,i)=>document.getElementById(id+"v").textContent=v[i]+"°");
+  rig.setPose(side,{shoulder:v[0]*Math.PI/180,elbow:v[1]*Math.PI/180,wrist:v[2]*Math.PI/180});
  }
  render();
 }
 const ok=await rig.load();
-document.querySelector("#status").textContent=ok?"6 kol parçası yüklendi. Kaydırıcılarla eklemleri test et.":"Kol parçaları eksik. arm-parts klasörünü kontrol et.";
+document.querySelector("#status").textContent=ok?"6/6 kol parçası yüklendi.":"Bazı kol PNG'leri eksik; arm-parts klasörünü kontrol et.";
 document.querySelectorAll("input").forEach(el=>el.addEventListener("input",update));
 document.querySelector("#reset").onclick=()=>{document.querySelectorAll("input").forEach(el=>el.value=0);update()};
-document.querySelector("#wave").onclick=()=>{document.getElementById("ls").value=-8;document.getElementById("le").value=-55;document.getElementById("lw").value=20;document.getElementById("rs").value=8;document.getElementById("re").value=12;document.getElementById("rw").value=0;update()};
+document.querySelector("#wave").onclick=()=>{ls.value=-8;le.value=-55;lw.value=20;rs.value=8;re.value=12;rw.value=0;update()};
 update();
-</script>
+</script></body></html>
