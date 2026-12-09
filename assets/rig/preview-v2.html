@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MİÇO Rig — Önizleme</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131c;color:#f5f7fb;font:15px system-ui;padding:16px}
+main{max-width:720px;margin:auto}h1{font-size:20px}p{color:#b9c3d5;line-height:1.5}
+canvas{display:block;width:min(100%,360px);height:auto;background:#222b3e;border-radius:16px;margin:16px auto}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button,select{background:#29344a;color:white;border:1px solid #46536c;border-radius:10px;padding:10px 14px}
+#status{font-size:13px;color:#f5c76a;min-height:38px}
+</style>
+</head>
+<body><main>
+<h1>MİÇO Studio — Rig test alanı</h1>
+<p>Bu sayfa yalnızca geliştirme dalındaki hizalanmış 540×960 PNG katmanlarını test eder. Canlı uygulamayı değiştirmez.</p>
+<div id="status">Katmanlar yükleniyor…</div>
+<canvas id="stage" width="540" height="960"></canvas>
+<div class="controls">
+<select id="motion"><option value="idle">Bekle</option><option value="walk">Yürü</option><option value="bounce">Zıpla</option><option value="dance">Dans</option></select>
+<label>Şiddet <input id="intensity" type="range" min="0" max="1" step=".05" value=".6"></label>
+<button id="play">Oynat / Durdur</button>
+</div>
+</main>
+<script type="module">
+import { MicoLowerBodyRig } from './mico-lowerbody-rig.js';
+const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d');
+const status=document.querySelector('#status');
+const rig=new MicoLowerBodyRig(ctx,'./aligned-v2/');
+let running=true,start=performance.now(),raf=0;
+const motion=document.querySelector('#motion'),intensity=document.querySelector('#intensity');
+function frame(now){
+ ctx.clearRect(0,0,540,960);
+ ctx.fillStyle='#222b3e';ctx.fillRect(0,0,540,960);
+ if(rig.ready) rig.draw(now-start,motion.value,Number(intensity.value));
+ if(running) raf=requestAnimationFrame(frame);
+}
+const ok=await rig.load();
+if(ok){status.textContent='8 katman yüklendi. Hareketleri deneyebilirsin.';frame(start);}
+else{status.textContent='Katmanlar bulunamadı. aligned-v2 klasörüne 8 adet 540×960 PNG eklenmeli; dosya adları README ile aynı olmalı.';}
+document.querySelector('#play').onclick=()=>{running=!running;if(running){start=performance.now();frame(start);}else cancelAnimationFrame(raf);};
+</script>
+</body></html>
