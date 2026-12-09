@@ -26,25 +26,36 @@ const defaults=()=>({name:'Sahne 1',motion:'idle',background:'studio',camera:'fu
 function setStatus(t){document.getElementById('status').textContent=t}
 const rigExpected=['head_normal.png','torso.png','leg_upper_left.png','leg_upper_right.png','leg_lower_left.png','leg_lower_right.png','shoe_left.png','shoe_right.png'];
 let rigImages={};let useRigInScenes=localStorage.getItem('mico-studio-use-rig')==='true';
+let rigValidationRun=0;
 function renderRigChecklist(files){
- rigImages={};document.getElementById('rigAssemble').disabled=true;document.getElementById('rigDownload').disabled=true;
+ const run=++rigValidationRun;
+ rigImages={};document.getElementById('rigAssemble').disabled=true;document.getElementById('rigDownload').disabled=true;document.getElementById('rigPlay').disabled=true;document.getElementById('rigRecord').disabled=true;
  const box=document.getElementById('rigChecklist');
  box.innerHTML=rigExpected.map(n=>'<div>○ '+n+'</div>').join('');
  if(!files||!files.length){document.getElementById('rigStatus').textContent='Henüz katman seçilmedi.';return}
  const byName=new Map(Array.from(files).map(f=>[f.name.toLowerCase(),f]));
- const results=[];
+ document.getElementById('rigStatus').textContent='PNG katmanları kontrol ediliyor…';
  Promise.all(rigExpected.map(name=>new Promise(resolve=>{
   const f=byName.get(name);
   if(!f){resolve({name,ok:false,why:'Eksik'});return}
-  if(f.type!=='image/png'){resolve({name,ok:false,why:'PNG değil'});return}
+  if(f.type!=='image/png'&&!f.name.toLowerCase().endsWith('.png')){resolve({name,ok:false,why:'PNG değil'});return}
   const url=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{
    let ok=im.width===540&&im.height===960,why=ok?'Boyut uygun':'Boyut '+im.width+'×'+im.height;
-   if(ok){const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);const d=cx.getImageData(0,0,im.width,im.height).data;let transparent=false;for(let i=3;i<d.length;i+=4){if(d[i]<255){transparent=true;break}}if(!transparent){ok=false;why='Şeffaf alan bulunamadı'}else why='540×960 · şeffaf';}
+   if(ok){
+    const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);
+    const d=cx.getImageData(0,0,im.width,im.height).data;let transparent=false,visible=0;
+    for(let i=3;i<d.length;i+=4){if(d[i]<250)transparent=true;if(d[i]>8)visible++}
+    if(!transparent){ok=false;why='Şeffaf alan bulunamadı'}
+    else if(visible===0){ok=false;why='Katman tamamen boş'}
+    else why='540×960 · şeffaf · '+visible.toLocaleString('tr-TR')+' görünür piksel';
+   }
    if(ok)rigImages[name]=im;URL.revokeObjectURL(url);resolve({name,ok,why});
   };
   im.onerror=()=>{URL.revokeObjectURL(url);resolve({name,ok:false,why:'Görsel okunamadı'})};im.src=url;
  }))).then(items=>{
+  if(run!==rigValidationRun)return;
   box.innerHTML=items.map(x=>'<div style="padding:3px 0;color:'+(x.ok?'#b8f36b':'#f2ad86')+'">'+(x.ok?'✓':'•')+' '+x.name+' — '+x.why+'</div>').join('');
   const ok=items.filter(x=>x.ok).length;
   document.getElementById('rigStatus').textContent=ok===8?'8/8 katman teknik kontrolden geçti. Nötr kompozit önizlemesi oluşturabilirsin.':ok+'/8 katman uygun. Eksik veya hatalı dosyaları düzelt.';
