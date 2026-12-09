@@ -10,3 +10,10 @@ The hip, knee, and ankle pivots in the module are approximate estimates from the
 
 ## Known limitation
 The current torso artwork has arms baked into the jacket. Independent arm gestures require new artwork with arms separated from the torso, or replacement arm poses that include the occluded torso areas.
+
+
+## Joint transform correction
+
+The renderer now applies hierarchical transforms: the knee follows the hip rotation and the ankle follows both hip and knee rotations. This avoids rotating each lower segment around a fixed world-space pivot. The pivots are still provisional and must be calibrated visually.
+
+A validation utility was added at `tools/validate_mico_rig_assets.py`. It checks that all eight expected layers exist, are RGBA, are 540×960, and contain transparency. Passing the script is a technical check only; it does not replace visual seam/pivot review.
