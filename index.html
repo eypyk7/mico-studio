@@ -186,13 +186,22 @@ function startRigRecording(){
  const chunks=[];
  try{rigRecorder=new MediaRecorder(rigRecordStream,{mimeType:mime})}catch(e){rigRecordStream.getTracks().forEach(t=>t.stop());rigRecordStream=null;document.getElementById('rigStatus').textContent='Video kaydı başlatılamadı.';return}
  rigRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const finishRigRecording=(message)=>{
+  if(rigRecordStream)rigRecordStream.getTracks().forEach(t=>t.stop());rigRecordStream=null;
+  rigPlaying=false;cancelAnimationFrame(rigFrame);cancelAnimationFrame(rigRecordRaf);
+  document.getElementById('rigPlay').disabled=Object.keys(rigImages).length!==14;
+  document.getElementById('rigStop').disabled=true;
+  document.getElementById('rigRecord').disabled=Object.keys(rigImages).length!==14;
+  drawRigFrame(0);document.getElementById('rigStatus').textContent=message;
+ };
+ rigRecorder.onerror=e=>{try{if(rigRecorder&&rigRecorder.state!=='inactive')rigRecorder.stop()}catch(_){}finishRigRecording('Video kaydı sırasında hata oluştu. Tarayıcı izinlerini ve depolama alanını kontrol et.')};
  rigRecorder.onstop=()=>{
-  const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  const blob=new Blob(chunks,{type:mime});
+  if(!blob.size){finishRigRecording('Video dosyası oluşturulamadı. Bu tarayıcıda kayıt desteği sınırlı olabilir.');return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='mico-rig-animasyon.'+(mime.includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
-  if(rigRecordStream)rigRecordStream.getTracks().forEach(t=>t.stop());rigRecordStream=null;
-  rigPlaying=false;cancelAnimationFrame(rigFrame);document.getElementById('rigPlay').disabled=false;document.getElementById('rigStop').disabled=true;document.getElementById('rigRecord').disabled=false;
-  drawRigFrame(0);document.getElementById('rigStatus').textContent='Rig videosu hazır. İndirilenler klasörünü kontrol et.';
+  finishRigRecording('Rig videosu hazır. İndirilenler klasörünü kontrol et.');
  };
  rigRecorder.start(200);rigPlaying=true;rigStart=performance.now();
  document.getElementById('rigPlay').disabled=true;document.getElementById('rigStop').disabled=false;document.getElementById('rigRecord').disabled=true;
