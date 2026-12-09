@@ -2,32 +2,30 @@
 
 The rig work is isolated on branch `mico-rig-v2`. The deployed `main` branch remains unchanged.
 
-## Source artwork
+## Source artwork and extraction
 
-Two 1536×1024 character sheets are available:
-- `a_clean_transparent_background_character_sprite_s.png`: expression, face, hand, sleeve, trouser and shoe atlas on a brown background.
-- `a_clean_high_quality_graphic_art_asset_sheet_on_a.png`: labeled rig-part sheet on a light background. This sheet provides clear component groupings and is the preferred source for the first extraction pass.
+Two 1536×1024 character sheets are available. The first extraction pass produced 17 candidate transparent PNGs in the working package: head, hair, ears, torso, upper/lower arm sections, hands, upper/lower leg sections, and shoes.
 
-## First extraction pass
+At contact-sheet scale, torso, hair, sleeves, trouser sections, and shoes are usable candidates. Hands retain white card backgrounds; the right ear crop is empty. The head crop already includes hair and ears, so separate hair/ear layers must not be overlaid on it.
 
-A local extraction pass created 17 candidate transparent PNGs and a contact sheet:
-- head_normal, hair, ear_left
-- torso
-- arm_upper_left, arm_lower_left, arm_upper_right, arm_lower_right
-- hand_left, hand_right
-- leg_upper_left, leg_lower_left, leg_upper_right, leg_lower_right
-- shoe_left, shoe_right
+## Neutral assembly draft
 
-The torso, hair, sleeves, trouser-leg pieces and shoes look usable as candidate crops at contact-sheet scale. The hands still contain white card remnants, the right ear crop did not produce a useful visible cutout, and some cutout edges need cleanup. These are not yet rig-ready.
+A provisional 540×960 assembly preview has now been created outside the deployed app:
+- `mico-neutral-assembly-draft.png`
+- `preview.jpg`
+- `placement-draft.json`
 
-## Next asset work
+This confirms that head, torso, trouser sections and shoes can be composed into a recognizable full-body silhouette. It also reveals the current arm crops are not yet anatomically aligned: the sleeves appear as detached pieces at the sides. The preview is a placement study only, not an approved neutral pose and not a rig-ready asset set.
 
-1. Improve the hand and ear masks and re-check edges at full resolution.
-2. Build aligned 540×960 layers with the intended character proportions and original neutral pose.
-3. Define joint pivots for shoulders, elbows, wrists, hips, knees and ankles.
-4. Render a stacked neutral-pose preview and inspect seams.
-5. Only after that, adapt the rig renderer and connect it to the app.
+## Required next work
+
+1. Rework arm crops and align shoulder/elbow/wrist positions.
+2. Remove the white card backgrounds from both hand crops or replace them with clean hands from the other source sheet.
+3. Fix the empty right-ear crop only if separate ears are actually needed; current head crop already contains ears.
+4. Reposition and scale all parts on a common 540×960 canvas, using the full-body reference for proportions.
+5. Add a neutral-pose seam check and record joint pivots.
+6. Only after visual approval, adapt the rig renderer and connect it to the app.
 
 ## Integration rule
 
-Do not connect incomplete crops to `mico-rig.js` or change the deployed `index.html` until the aligned neutral-pose preview passes visual review.
+Do not connect incomplete crops to `mico-rig.js` or change the deployed `index.html` until the aligned neutral-pose preview passes visual review. The live app remains unchanged.
