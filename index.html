@@ -21,7 +21,7 @@
  <div class="footer">MİÇO Studio V1 · Harici AI servisi, kredi veya abonelik kullanmaz. Proje verileri bu tarayıcıda saklanır.</div>
 </div>
 <script>
-const canvas=document.getElementById('stage'),ctx=canvas.getContext('2d');let img=new Image(),hasImage=false,playing=false,startAt=0,raf=0,scenes=[],active=0,recording=false;
+const canvas=document.getElementById('stage'),ctx=canvas.getContext('2d');const transitionBuffer=document.createElement('canvas');transitionBuffer.width=540;transitionBuffer.height=960;const transitionCtx=transitionBuffer.getContext('2d');let img=new Image(),hasImage=false,playing=false,startAt=0,raf=0,scenes=[],active=0,recording=false;
 const defaults=()=>({motion:'idle',background:'studio',camera:'full',duration:5,intensity:65});
 function setStatus(t){document.getElementById('status').textContent=t}
 const rigExpected=['head_normal.png','torso.png','leg_upper_left.png','leg_upper_right.png','leg_lower_left.png','leg_lower_right.png','shoe_left.png','shoe_right.png'];
@@ -279,20 +279,19 @@ function renderTimelineTime(globalMs){
   const remaining=Number(current().duration)*1000-local;
   if(remaining<transition){
    const progress=Math.max(0,Math.min(1,(transition-remaining)/transition));
-   const previous=active,buffer=document.createElement('canvas');buffer.width=540;buffer.height=960;
-   const bufferCtx=buffer.getContext('2d');
-   active=index+1;draw(0);bufferCtx.drawImage(canvas,0,0);
+   const previous=active;transitionCtx.clearRect(0,0,540,960);
+   active=index+1;draw(0);transitionCtx.drawImage(canvas,0,0);
    active=previous;draw(local);
    const effect=document.getElementById('transitionEffect').value;
    ctx.save();
    if(effect==='slide'){
     ctx.beginPath();ctx.rect(0,0,540,960);ctx.clip();
-    ctx.drawImage(buffer,(1-progress)*540,0);
+    ctx.drawImage(transitionBuffer,(1-progress)*540,0);
    }else if(effect==='zoom'){
     const scale=.82+.18*progress;
-    ctx.globalAlpha=progress;ctx.translate(270,480);ctx.scale(scale,scale);ctx.drawImage(buffer,-270,-480);
+    ctx.globalAlpha=progress;ctx.translate(270,480);ctx.scale(scale,scale);ctx.drawImage(transitionBuffer,-270,-480);
    }else{
-    ctx.globalAlpha=progress;ctx.drawImage(buffer,0,0);
+    ctx.globalAlpha=progress;ctx.drawImage(transitionBuffer,0,0);
    }
    ctx.restore();
   }
