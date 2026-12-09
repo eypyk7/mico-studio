@@ -29,3 +29,8 @@ A self-contained local test package was assembled as `mico-rig-preview-v3.zip`, 
 ## First motion proof — offline render
 
 A 12-frame walking preview was rendered from the eight aligned PNG layers using the current provisional hip/knee/ankle pivot estimates. The animated proof is included in the local package as `walk-test.gif` (and `walk-frame-01.jpg`). This verifies that the layer stack can be transformed into a walking-like sequence at image level. It is not yet a browser execution of `mico-lowerbody-rig.js`, and it does not prove the pivots are anatomically calibrated; visual seam review is still required. The head and torso remain stable while the legs move. The live app and its `index.html` remain untouched.
+
+
+## Visual review of walking GIF
+
+The 12-frame, 540×960 GIF was inspected as a contact sheet. The alternating leg positions are visible and the character remains recognizable across the loop. The torso and arms remain fixed as intended. The current cycle is only a motion proof: the lower trouser sections and shoes show slight seam/overlap artifacts at some poses, and the pivots still need calibration. The GIF was generated offline from the aligned PNGs; a headless Chromium attempt did not complete reliably in this environment, so the browser preview is not marked as tested. The deployed app remains unchanged.
