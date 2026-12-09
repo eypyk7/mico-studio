@@ -101,10 +101,10 @@ function drawRigFrame(ms){
   const factor=motion==='walk'?.34:.25;
   drawRigLeg(cx,'left',g*factor*k,Math.max(0,-g)*(motion==='walk'?.48:.25)*k,0);
   drawRigLeg(cx,'right',-g*factor*k,Math.max(0,g)*(motion==='walk'?.48:.25)*k,0);
-  const leftArm=rigArmPose(motion,phase,k,'left'),rightArm=rigArmPose(motion,phase,k,'right');drawRigArm(cx,'left',...leftArm);drawRigArm(cx,'right',...rightArm);
  }else{
   drawRigLeg(cx,'left',0,0,0);drawRigLeg(cx,'right',0,0,0);
  }
+ const leftArm=rigArmPose(motion,phase,k,'left'),rightArm=rigArmPose(motion,phase,k,'right');drawRigArm(cx,'left',...leftArm);drawRigArm(cx,'right',...rightArm);
  const joints=jointValues(),tp=joints.torsoPivot,hp=joints.headPivot,walkFactor=motion==='walk'?Math.sin(phase)*.035*k:motion==='dance'?Math.sin(phase*2)*.09*k:motion==='bounce'?Math.sin(phase*1.3)*.025*k:motion==='surprise'?Math.sin(phase*2)*.055*k:motion==='wave'?Math.sin(phase*1.5)*.045*k:Math.sin(phase*.5)*.008*k,headFactor=motion==='surprise'?Math.sin(phase*2)*.11*k:motion==='dance'?-Math.sin(phase*2)*.06*k:motion==='bounce'?Math.sin(phase*1.3)*.035*k:motion==='walk'?-Math.sin(phase)*.025*k:motion==='wave'?Math.sin(phase*1.5+.8)*.07*k:-Math.sin(phase*.5)*.018*k;
  cx.save();cx.translate(tp[0],tp[1]);cx.rotate(walkFactor);drawRigLayer(cx,'torso.png',tp[0],tp[1]);cx.restore();
  cx.save();cx.translate(hp[0],hp[1]);cx.rotate(headFactor);drawRigLayer(cx,'head_normal.png',hp[0],hp[1]);cx.restore();cx.restore();
@@ -141,7 +141,7 @@ function startRigRecording(){
  const recordTick=now=>{if(!rigPlaying)return;const elapsed=now-began;drawRigFrame(elapsed);if(elapsed<seconds*1000)rigRecordRaf=requestAnimationFrame(recordTick);else if(rigRecorder&&rigRecorder.state!=='inactive')rigRecorder.stop()};
  rigRecordRaf=requestAnimationFrame(recordTick);
 }
-function assembleRigPreview(){const cv=document.getElementById('rigPreview'),cx=cv.getContext('2d');cx.clearRect(0,0,540,960);const order=['leg_upper_left.png','leg_upper_right.png','leg_lower_left.png','leg_lower_right.png','shoe_left.png','shoe_right.png','torso.png','head_normal.png'];order.forEach(name=>{if(rigImages[name])cx.drawImage(rigImages[name],0,0)});drawJointGuides();document.getElementById('rigDownload').disabled=false;document.getElementById('rigPlay').disabled=false;document.getElementById('rigRecord').disabled=false;document.getElementById('rigStatus').textContent='Nötr kompozit hazır. Rig animasyonunu başlatabilir veya video kaydedebilirsin.'}
+function assembleRigPreview(){const cv=document.getElementById('rigPreview'),cx=cv.getContext('2d');cx.clearRect(0,0,540,960);const order=['leg_upper_left.png','leg_upper_right.png','leg_lower_left.png','leg_lower_right.png','shoe_left.png','shoe_right.png','arm_upper_left.png','arm_upper_right.png','arm_lower_left.png','arm_lower_right.png','hand_left.png','hand_right.png','torso.png','head_normal.png'];order.forEach(name=>{if(rigImages[name])cx.drawImage(rigImages[name],0,0)});drawJointGuides();document.getElementById('rigDownload').disabled=false;document.getElementById('rigPlay').disabled=false;document.getElementById('rigRecord').disabled=false;document.getElementById('rigStatus').textContent='Nötr kompozit hazır. Rig animasyonunu başlatabilir veya video kaydedebilirsin.'}
 function refreshJointPreview(){if(Object.keys(rigImages).length===14)assembleRigPreview()}
 function resetJoints(){applyJointValues(jointDefaults)}
 Object.keys(jointDefaults).forEach(k=>['X','Y'].forEach(axis=>document.getElementById(k+axis).oninput=()=>{persistJoints();refreshJointPreview()}));
