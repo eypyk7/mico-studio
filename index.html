@@ -183,10 +183,11 @@ function startRigRecording(){
  stopRig();
  const seconds=+document.getElementById('rigRecordDuration').value;
  rigRecordStream=cv.captureStream(30);
- const chunks=[];
- try{rigRecorder=new MediaRecorder(rigRecordStream,{mimeType:mime})}catch(e){rigRecordStream.getTracks().forEach(t=>t.stop());rigRecordStream=null;document.getElementById('rigStatus').textContent='Video kaydı başlatılamadı.';return}
+ const chunks=[];let recordingFinished=false,recordingError=false;
+ try{rigRecorder=new MediaRecorder(rigRecordStream,{mimeType:mime})}catch(e){rigRecordStream.getTracks().forEach(t=>t.stop());rigRecordStream=null;document.getElementById('rigStatus').textContent='Video kaydı başlatılamadı: '+(e&&e.message?e.message:'tarayıcı hatası');return}
  rigRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  const finishRigRecording=(message)=>{
+  if(recordingFinished)return;recordingFinished=true;
   if(rigRecordStream)rigRecordStream.getTracks().forEach(t=>t.stop());rigRecordStream=null;
   rigPlaying=false;cancelAnimationFrame(rigFrame);cancelAnimationFrame(rigRecordRaf);
   document.getElementById('rigPlay').disabled=Object.keys(rigImages).length!==14;
@@ -194,8 +195,10 @@ function startRigRecording(){
   document.getElementById('rigRecord').disabled=Object.keys(rigImages).length!==14;
   drawRigFrame(0);document.getElementById('rigStatus').textContent=message;
  };
- rigRecorder.onerror=e=>{try{if(rigRecorder&&rigRecorder.state!=='inactive')rigRecorder.stop()}catch(_){}finishRigRecording('Video kaydı sırasında hata oluştu. Tarayıcı izinlerini ve depolama alanını kontrol et.')};
+ rigRecorder.onerror=e=>{recordingError=true;try{if(rigRecorder&&rigRecorder.state!=='inactive')rigRecorder.stop()}catch(_){}finishRigRecording('Video kaydı sırasında hata oluştu. Tarayıcı izinlerini ve depolama alanını kontrol et.')};
  rigRecorder.onstop=()=>{
+  if(recordingFinished)return;
+  if(recordingError){finishRigRecording('Video kaydı tamamlanamadı.');return}
   const blob=new Blob(chunks,{type:mime});
   if(!blob.size){finishRigRecording('Video dosyası oluşturulamadı. Bu tarayıcıda kayıt desteği sınırlı olabilir.');return}
   const url=URL.createObjectURL(blob),a=document.createElement('a');
