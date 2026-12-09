@@ -17,3 +17,10 @@ The current torso artwork has arms baked into the jacket. Independent arm gestur
 The renderer now applies hierarchical transforms: the knee follows the hip rotation and the ankle follows both hip and knee rotations. This avoids rotating each lower segment around a fixed world-space pivot. The pivots are still provisional and must be calibrated visually.
 
 A validation utility was added at `tools/validate_mico_rig_assets.py`. It checks that all eight expected layers exist, are RGBA, are 540×960, and contain transparency. Passing the script is a technical check only; it does not replace visual seam/pivot review.
+
+
+## Uploaded aligned layer set — local validation
+
+An aligned eight-layer set was supplied to the working environment and passed basic checks: each PNG is 540×960, RGBA, contains transparency, and is non-empty. A neutral composite preview was generated and visually reviewed; the head, torso, two upper/lower leg chains and shoes form a coherent full-body silhouette. The torso still includes folded arms, so the current rig only targets lower-body movement.
+
+A self-contained local test package was assembled as `mico-rig-preview-v3.zip`, including the eight PNGs, the lower-body rig module, a browser preview page, and a neutral stack image. The PNGs are present in that downloadable package but have not been committed to this repository branch. The preview has not been run in a browser yet, and the joint pivots remain provisional pending motion review.
