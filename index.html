@@ -55,13 +55,13 @@ const jointDefaults={leftHip:[199,485],rightHip:[339,485],leftKnee:[199,660],rig
 function jointValues(){const out={};Object.keys(jointDefaults).forEach(k=>{out[k]=[+document.getElementById(k+'X').value,+document.getElementById(k+'Y').value]});return out}
 function drawJointGuides(){const cv=document.getElementById('rigPreview'),cx=cv.getContext('2d');if(!document.getElementById('showJoints').checked)return;const joints=jointValues();cx.save();cx.lineWidth=3;Object.entries(joints).forEach(([name,p])=>{cx.strokeStyle=name.toLowerCase().includes('left')?'#73d8e8':'#b8f36b';cx.fillStyle=cx.strokeStyle;cx.beginPath();cx.arc(p[0],p[1],13,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(p[0]-20,p[1]);cx.lineTo(p[0]+20,p[1]);cx.moveTo(p[0],p[1]-20);cx.lineTo(p[0],p[1]+20);cx.stroke();cx.font='bold 15px sans-serif';cx.fillText(name,p[0]+15,p[1]-12)});cx.restore()}
 let rigPlaying=false,rigFrame=0,rigStart=0;
-function drawRigLayer(ctx,name){if(rigImages[name])ctx.drawImage(rigImages[name],0,0)}
+function drawRigLayer(ctx,name,originX=0,originY=0){if(rigImages[name])ctx.drawImage(rigImages[name],-originX,-originY)}
 function drawRigLeg(ctx,side,hipAngle,kneeAngle,ankleAngle){
  const j=jointValues(),hip=j[side+'Hip'],knee=j[side+'Knee'],ankle=j[side+'Ankle'];
  const upper='leg_upper_'+side+'.png',lower='leg_lower_'+side+'.png',shoe='shoe_'+side+'.png';
- ctx.save();ctx.translate(hip[0],hip[1]);ctx.rotate(hipAngle);drawRigLayer(ctx,upper);
- ctx.translate(knee[0]-hip[0],knee[1]-hip[1]);ctx.rotate(kneeAngle);drawRigLayer(ctx,lower);
- ctx.translate(ankle[0]-knee[0],ankle[1]-knee[1]);ctx.rotate(ankleAngle);drawRigLayer(ctx,shoe);ctx.restore();
+ ctx.save();ctx.translate(hip[0],hip[1]);ctx.rotate(hipAngle);drawRigLayer(ctx,upper,hip[0],hip[1]);
+ ctx.translate(knee[0]-hip[0],knee[1]-hip[1]);ctx.rotate(kneeAngle);drawRigLayer(ctx,lower,knee[0],knee[1]);
+ ctx.translate(ankle[0]-knee[0],ankle[1]-knee[1]);ctx.rotate(ankleAngle);drawRigLayer(ctx,shoe,ankle[0],ankle[1]);ctx.restore();
 }
 function drawRigFrame(ms){
  const cv=document.getElementById('rigPreview'),cx=cv.getContext('2d'),motion=document.getElementById('rigMotion').value,k=+document.getElementById('rigIntensity').value/100,t=ms/1000,g=Math.sin(t*Math.PI*2);
