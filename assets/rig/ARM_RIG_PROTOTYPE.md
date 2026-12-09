@@ -1,30 +1,27 @@
-# MİÇO arm rig — isolated prototype
+# MİÇO arm rig — V10 calibration prototype
 
-This module adds a two-segment arm renderer with shoulder, elbow and wrist pose controls. It is deliberately **not connected to the live app**.
+This module adds a two-segment arm renderer with shoulder, elbow and wrist pose controls. It remains isolated from the live app.
+
+## Calibration page
+
+Open `arm-calibration.html` in this folder to test the six extracted arm assets. It exposes independent shoulder, elbow and wrist sliders for both arms, plus reset and a sample wave pose.
 
 ## Required assets
 
-Put six transparent PNG crops in an `arm-parts/` folder beside the preview page:
+The page loads six transparent PNG crops from the package's `arm-parts/` folder:
 
 - `arm_upper_left.png`, `arm_lower_left.png`, `hand_left.png`
 - `arm_upper_right.png`, `arm_lower_right.png`, `hand_right.png`
 
-The current crop set is still a cleanup candidate. The sleeve sections are posed bent crops, not anatomically neutral interchangeable limbs. The shoulder/elbow/wrist anchors and local image pivots are provisional and must be calibrated against a full neutral character composite.
-
-## API
-
-```js
-const arms = new MicoArmRig(ctx, { basePath: "./arm-parts/" });
-await arms.load();
-arms.setIdle(performance.now());
-arms.setWave(0.8, performance.now());
-arms.drawAll();
-```
-
-Angles are radians. `setPose(side, { shoulder, elbow, wrist })` allows custom keyframes. Call `drawAll()` after the torso and before any foreground elements that should cover the wrists.
-
 ## Current limitations
 
-- The supplied crops do not include clean shoulder sockets or neutral straight arm artwork.
-- Current anchors are estimates only; no claim of visual/anatomical alignment is made.
-- No app integration or deployment has been performed.
+- The crops come from a bent-arm pose, not neutral straight limbs.
+- The torso artwork still contains its original folded arms. Overlaying extracted arms on it would duplicate sleeves and hands.
+- The current anchors and local pivots are provisional; the calibration page is a parts-only test, not proof of anatomically correct alignment.
+- No arm motion has been integrated into the main app.
+
+## Next required art step
+
+Create a neutral torso with clean shoulder sockets and neutral arm segments, or carefully remove the baked arms from the torso. Then calibrate shoulder/elbow/wrist pivots against the full 540×960 composition.
+
+The deployed `main` branch and `index.html` remain unchanged.
