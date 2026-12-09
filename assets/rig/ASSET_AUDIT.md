@@ -1,42 +1,33 @@
 # MİÇO rig artwork audit — 2026-12-09
 
-This audit compares the extracted PNG crops with the two 1536×1024 character sheets available in the working project. The rig work remains isolated on branch `mico-rig-v2`; the live `main` app is unchanged.
+The rig work is isolated on branch `mico-rig-v2`. The deployed `main` branch remains unchanged.
 
-## Important source discovery
+## Source artwork
 
-A higher-resolution character parts sheet is available in the working files:
-- `a_clean_transparent_background_character_sprite_s.png` (1536×1024 RGBA)
-- `a_clean_high_quality_graphic_art_asset_sheet_on_a.png` (1536×1024 RGBA)
+Two 1536×1024 character sheets are available:
+- `a_clean_transparent_background_character_sprite_s.png`: expression, face, hand, sleeve, trouser and shoe atlas on a brown background.
+- `a_clean_high_quality_graphic_art_asset_sheet_on_a.png`: labeled rig-part sheet on a light background. This sheet provides clear component groupings and is the preferred source for the first extraction pass.
 
-Visual inspection shows the first sheet contains the most useful source material: multiple head expressions, separate upper/lower arm poses, hand poses, separate trouser-leg poses, and shoe angles. Despite its filename, its background is a brown studio-style background rather than transparent. Each component therefore needs a careful alpha mask before it can be used as a transparent rig layer.
+## First extraction pass
 
-## Current extracted-crop findings
+A local extraction pass created 17 candidate transparent PNGs and a contact sheet:
+- head_normal, hair, ear_left
+- torso
+- arm_upper_left, arm_lower_left, arm_upper_right, arm_lower_right
+- hand_left, hand_right
+- leg_upper_left, leg_lower_left, leg_upper_right, leg_lower_right
+- shoe_left, shoe_right
 
-The extracted files in `parts/` are not a complete rig and are not aligned to a common 540×960 canvas.
+The torso, hair, sleeves, trouser-leg pieces and shoes look usable as candidate crops at contact-sheet scale. The hands still contain white card remnants, the right ear crop did not produce a useful visible cutout, and some cutout edges need cleanup. These are not yet rig-ready.
 
-### Usable candidates (after cleanup and alignment)
-- `torso_front.png`, `torso_back.png`: front/back torso candidates.
-- `head_smile.png`, `head_angry.png`: expression/head candidates.
-- `pants_back.png`: full trouser candidate.
-- `shoe_left.png`, `shoe_right.png`, `shoe_side.png`: shoe candidates.
-- `arm_extended.png`, `arm_left.png`: arm candidates.
-- `hand_open.png`, `hand_peace.png`: hand candidates.
+## Next asset work
 
-### Known extraction defects
-- `arm_bent.png` is empty.
-- `arm_right.png` contains only small stray fragments.
-- `hand_thumb.png`, `leg_angle.png`, `leg_straight.png`, and `pants_front.png` contain incomplete fragments.
-- `leg_bent.png` is only a partial leg fragment.
-- `head_open_mouth.png` includes facial sub-parts and is not a clean complete head layer.
-
-## Required next asset pass
-
-1. Re-extract components directly from the 1536×1024 source sheet, not from the defective crops.
-2. Create alpha masks to remove the brown/white sheet background without eating soft hair, skin, fabric, or shoe edges.
-3. Build separate transparent layers for head, torso, upper/lower arms, hands, upper/lower legs, and shoes.
-4. Place every layer on a shared 540×960 canvas and record shoulder, elbow, wrist, hip, knee, and ankle pivots.
-5. Stack the layers in a neutral-pose preview and visually verify seams before enabling animation.
+1. Improve the hand and ear masks and re-check edges at full resolution.
+2. Build aligned 540×960 layers with the intended character proportions and original neutral pose.
+3. Define joint pivots for shoulders, elbows, wrists, hips, knees and ankles.
+4. Render a stacked neutral-pose preview and inspect seams.
+5. Only after that, adapt the rig renderer and connect it to the app.
 
 ## Integration rule
 
-The existing `mico-rig.js` expects full-canvas, aligned transparent layers. It must remain isolated until the stacked neutral pose is verified. Do not replace or alter the deployed `index.html` yet.
+Do not connect incomplete crops to `mico-rig.js` or change the deployed `index.html` until the aligned neutral-pose preview passes visual review.
