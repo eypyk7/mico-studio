@@ -115,9 +115,9 @@ function renderRigChecklist(files){
   const ok=items.filter(x=>x.ok).length;
   document.getElementById('rigStatus').textContent=ok===14?'14/14 katman teknik kontrolden geçti. Nötr kompozit önizlemesi oluşturabilirsin.':ok+'/14 katman uygun. Eksik veya hatalı dosyaları düzelt.';
   document.getElementById('rigAssemble').disabled=ok!==14;
-  document.getElementById('backupRigPack').disabled=ok!==14;
+  document.getElementById('backupRigPack').disabled=true;
   if(ok===14){
-   saveRigFilesToDB(files).then(()=>{if(run===rigValidationRun)document.getElementById('rigStorageStatus').textContent='14 katman bu cihazda güvenli biçimde saklandı; sonraki açılışta otomatik yüklenecek.'}).catch(e=>{if(run===rigValidationRun)document.getElementById('rigStorageStatus').textContent='Katmanlar bu oturumda hazır; cihaz içi kayıt yapılamadı: '+e.message});
+   saveRigFilesToDB(files).then(()=>{if(run===rigValidationRun){document.getElementById('rigStorageStatus').textContent='14 katman bu cihazda güvenli biçimde saklandı; sonraki açılışta otomatik yüklenecek.';document.getElementById('backupRigPack').disabled=false}}).catch(e=>{if(run===rigValidationRun)document.getElementById('rigStorageStatus').textContent='Katmanlar bu oturumda hazır; cihaz içi kayıt yapılamadı: '+e.message});
   }
  });
 }
