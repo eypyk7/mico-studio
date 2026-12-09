@@ -1,37 +1,42 @@
 # MİÇO rig artwork audit — 2026-12-09
 
-This audit was made from the extracted PNGs in the current rig artwork package. It is intentionally separate from the live app.
+This audit compares the extracted PNG crops with the two 1536×1024 character sheets available in the working project. The rig work remains isolated on branch `mico-rig-v2`; the live `main` app is unchanged.
 
-## Result
+## Important source discovery
 
-The extracted files are not yet suitable as a complete articulated rig. Do not connect them to `index.html` as if they were aligned full-canvas layers.
+A higher-resolution character parts sheet is available in the working files:
+- `a_clean_transparent_background_character_sprite_s.png` (1536×1024 RGBA)
+- `a_clean_high_quality_graphic_art_asset_sheet_on_a.png` (1536×1024 RGBA)
 
-### Usable candidates (after alignment/cleanup)
-- `torso_front.png`: front torso and jacket, cropped.
-- `torso_back.png`: back torso, cropped.
-- `head_smile.png`: smiling head, cropped.
-- `head_angry.png`: alternate head/expression, cropped.
-- `head_open_mouth.png`: partial face/expression elements; not a complete replacement head.
-- `pants_back.png`: full pants candidate, cropped.
+Visual inspection shows the first sheet contains the most useful source material: multiple head expressions, separate upper/lower arm poses, hand poses, separate trouser-leg poses, and shoe angles. Despite its filename, its background is a brown studio-style background rather than transparent. Each component therefore needs a careful alpha mask before it can be used as a transparent rig layer.
+
+## Current extracted-crop findings
+
+The extracted files in `parts/` are not a complete rig and are not aligned to a common 540×960 canvas.
+
+### Usable candidates (after cleanup and alignment)
+- `torso_front.png`, `torso_back.png`: front/back torso candidates.
+- `head_smile.png`, `head_angry.png`: expression/head candidates.
+- `pants_back.png`: full trouser candidate.
 - `shoe_left.png`, `shoe_right.png`, `shoe_side.png`: shoe candidates.
-- `arm_extended.png`, `arm_left.png`: arm candidates, cropped.
+- `arm_extended.png`, `arm_left.png`: arm candidates.
 - `hand_open.png`, `hand_peace.png`: hand candidates.
 
 ### Known extraction defects
-- `arm_bent.png` is fully transparent/empty.
-- `arm_right.png` contains only tiny stray fragments.
-- `hand_thumb.png`, `leg_angle.png`, `leg_straight.png`, and `pants_front.png` contain only small fragments rather than complete body parts.
-- `leg_bent.png` contains a partial leg fragment, not a complete leg layer.
-- `head_open_mouth.png` and `head_angry.png` contain separated facial fragments in addition to the head crop.
+- `arm_bent.png` is empty.
+- `arm_right.png` contains only small stray fragments.
+- `hand_thumb.png`, `leg_angle.png`, `leg_straight.png`, and `pants_front.png` contain incomplete fragments.
+- `leg_bent.png` is only a partial leg fragment.
+- `head_open_mouth.png` includes facial sub-parts and is not a clean complete head layer.
 
-## Required artwork work before rig integration
+## Required next asset pass
 
-1. Re-extract the missing arm and leg artwork from the original high-resolution character sheet (not from these defective crops).
-2. Create a clean transparent PNG for each required layer: head, torso, upper/lower arms, hands, upper/lower legs, and shoes.
-3. Place each layer on the same 540×960 transparent canvas, preserving the original character's scale and position.
-4. Mark shoulder, elbow, wrist, hip, knee, and ankle pivots in that shared coordinate space.
-5. Preview all layers stacked in the neutral pose before enabling animation.
+1. Re-extract components directly from the 1536×1024 source sheet, not from the defective crops.
+2. Create alpha masks to remove the brown/white sheet background without eating soft hair, skin, fabric, or shoe edges.
+3. Build separate transparent layers for head, torso, upper/lower arms, hands, upper/lower legs, and shoes.
+4. Place every layer on a shared 540×960 canvas and record shoulder, elbow, wrist, hip, knee, and ankle pivots.
+5. Stack the layers in a neutral-pose preview and visually verify seams before enabling animation.
 
 ## Integration rule
 
-The existing `mico-rig.js` expects full-canvas, aligned transparent layers. Until the above checks pass, keep it isolated and leave the currently deployed `index.html` unchanged. This avoids a broken or visibly misassembled character in the live app.
+The existing `mico-rig.js` expects full-canvas, aligned transparent layers. It must remain isolated until the stacked neutral pose is verified. Do not replace or alter the deployed `index.html` yet.
