@@ -203,7 +203,11 @@ function startRigRecording(){
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   finishRigRecording('Rig videosu hazır. İndirilenler klasörünü kontrol et.');
  };
- rigRecorder.start(200);rigPlaying=true;rigStart=performance.now();
+ try{rigRecorder.start(200)}catch(e){
+  finishRigRecording('Video kaydı başlatılamadı: '+(e&&e.message?e.message:'tarayıcı hatası'));
+  return;
+ }
+ rigPlaying=true;rigStart=performance.now();
  document.getElementById('rigPlay').disabled=true;document.getElementById('rigStop').disabled=false;document.getElementById('rigRecord').disabled=true;
  document.getElementById('rigStatus').textContent='Rig animasyonu kaydediliyor: '+seconds+' saniye.';
  const began=performance.now();
