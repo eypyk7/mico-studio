@@ -248,17 +248,30 @@ document.getElementById('rigDownload').onclick=()=>{const cv=document.getElement
 document.getElementById('rigFiles').onchange=e=>renderRigChecklist(e.target.files);
 document.getElementById('rigClearSaved').onclick=clearSavedRigFiles;
 function readRigBackupZip(buffer){
- const bytes=new Uint8Array(buffer),view=new DataView(buffer),decoder=new TextDecoder(),files=new Map();let offset=0,steps=0;
- while(offset+30<=bytes.length&&steps++<100){
-  if(view.getUint32(offset,true)!==0x04034b50)break;
-  const method=view.getUint16(offset+8,true),compressed=view.getUint32(offset+18,true),nameLen=view.getUint16(offset+26,true),extraLen=view.getUint16(offset+28,true);
+ const bytes=new Uint8Array(buffer),view=new DataView(buffer),decoder=new TextDecoder(),files=new Map();
+ const maxArchive=120*1024*1024,maxEntry=32*1024*1024,maxMeta=2*1024*1024;
+ if(bytes.length<30||bytes.length>maxArchive)throw new Error('ZIP dosyası boş, eksik veya izin verilen boyuttan büyük.');
+ let offset=0,total=0,steps=0,ended=false;
+ const allowed=new Set([...rigExpected,'mico-rig-backup.json']);
+ while(offset+4<=bytes.length&&steps++<16){
+  const signature=view.getUint32(offset,true);
+  if(signature===0x02014b50||signature===0x06054b50){ended=true;break}
+  if(signature!==0x04034b50||offset+30>bytes.length)throw new Error('ZIP yapısı geçersiz.');
+  const flags=view.getUint16(offset+6,true),method=view.getUint16(offset+8,true),crc=view.getUint32(offset+14,true),compressed=view.getUint32(offset+18,true),uncompressed=view.getUint32(offset+22,true),nameLen=view.getUint16(offset+26,true),extraLen=view.getUint16(offset+28,true);
+  if(flags!==0||method!==0||compressed!==uncompressed)throw new Error('Bu ZIP biçimi desteklenmiyor veya güvenli değil.');
   const nameStart=offset+30,dataStart=nameStart+nameLen+extraLen,dataEnd=dataStart+compressed;
-  if(dataEnd>bytes.length)throw new Error('ZIP dosyası eksik veya bozuk.');
-  const name=decoder.decode(bytes.slice(nameStart,nameStart+nameLen));
-  if(method!==0)throw new Error('Bu ZIP sıkıştırma biçimi desteklenmiyor.');
-  files.set(name,bytes.slice(dataStart,dataEnd));offset=dataEnd;
+  if(!nameLen||dataStart>bytes.length||dataEnd>bytes.length)throw new Error('ZIP dosyası eksik veya bozuk.');
+  const name=decoder.decode(bytes.subarray(nameStart,nameStart+nameLen));
+  if(!allowed.has(name))throw new Error('Yedekte tanınmayan dosya var: '+name);
+  if(files.has(name))throw new Error('ZIP içinde yinelenen dosya bulundu: '+name);
+  const limit=name==='mico-rig-backup.json'?maxMeta:maxEntry;
+  if(uncompressed>limit||(total+=uncompressed)>maxArchive)throw new Error('Yedek dosyalarının toplam boyutu sınırı aşıyor.');
+  const data=bytes.slice(dataStart,dataEnd);
+  if(rigCrc32(data)!==crc)throw new Error('ZIP bütünlük kontrolü başarısız: '+name);
+  files.set(name,data);offset=dataEnd;
  }
- if(!files.size)throw new Error('Geçerli MİÇO ZIP yedeği bulunamadı.');
+ if(!ended||steps>16)throw new Error('ZIP sonlandırma kaydı bulunamadı veya dosya yapısı çok büyük.');
+ if(files.size!==15||!rigExpected.every(n=>files.has(n))||!files.has('mico-rig-backup.json'))throw new Error('Yedekte 14 PNG katmanı ve bilgi dosyasının tamamı bulunmalı.');
  return files;
 }
 document.getElementById('restoreRigPack').onclick=()=>document.getElementById('restoreRigFile').click();
@@ -271,13 +284,17 @@ document.getElementById('restoreRigFile').onchange=async e=>{
   if(!metaBytes)throw new Error('Yedek bilgi dosyası bulunamadı.');
   const meta=JSON.parse(new TextDecoder().decode(metaBytes));
   if(meta.format!=='mico-studio-rig-backup'||![1,2].includes(meta.version))throw new Error('Bu dosya desteklenen MİÇO rig yedeği değil.');
+  if(meta.files&&(!Array.isArray(meta.files)||meta.files.length!==14||!rigExpected.every(n=>meta.files.includes(n))))throw new Error('Yedek katman listesi geçersiz.');
   const files=rigExpected.map(name=>{
-   const data=entries.get(name);if(!data)throw new Error('Yedekte eksik katman: '+name);
+   const data=entries.get(name);if(!data||data.length<24||data[0]!==137||data[1]!==80||data[2]!==78||data[3]!==71)throw new Error('Geçersiz PNG katmanı: '+name);
+   const pngView=new DataView(data.buffer,data.byteOffset,data.byteLength);
+   if(pngView.getUint32(16,false)!==540||pngView.getUint32(20,false)!==960)throw new Error('PNG ölçüsü 540×960 olmalı: '+name);
    return new File([data],name,{type:'image/png'});
   });
+  const restoredScenes=meta.project&&Array.isArray(meta.project.scenes)?validateProject({scenes:meta.project.scenes}):null;
+  if(meta.jointPivots&&typeof meta.jointPivots!=='object')throw new Error('Eklem koordinatları geçersiz.');
   if(meta.jointPivots)applyJointValues(meta.jointPivots);
-  if(meta.project&&Array.isArray(meta.project.scenes)){
-   const restoredScenes=validateProject({scenes:meta.project.scenes});
+  if(restoredScenes){
    scenes=restoredScenes;active=0;
    if(typeof meta.project.useRigInScenes==='boolean'){useRigInScenes=meta.project.useRigInScenes;document.getElementById('useRigInScenes').checked=useRigInScenes;localStorage.setItem('mico-studio-use-rig',String(useRigInScenes))}
    if(Number.isFinite(Number(meta.project.transitionDuration)))setTransition(meta.project.transitionDuration);
