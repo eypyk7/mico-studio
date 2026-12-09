@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131c">
+<title>MİÇO Studio — Rig Geliştirme Önizlemesi</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#1b2433;--line:#344158;--text:#f5f7fb;--muted:#aab5c7;--lime:#b8f36b;--cyan:#73d8e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#26334a,var(--bg) 65%);color:var(--text);font:15px system-ui,-apple-system,sans-serif}
+main{max-width:1050px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:24px;letter-spacing:.4px}.brand span{color:var(--lime)}.tag{border:1px solid #52653c;color:var(--lime);border-radius:99px;padding:7px 11px;font-size:12px}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.1;margin:30px 0 10px}.lead{color:var(--muted);max-width:700px;line-height:1.65}
+.hero{display:grid;grid-template-columns:minmax(240px,380px) 1fr;gap:18px;margin-top:24px;align-items:stretch}
+.card{background:#1b2433df;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 50px #0003}
+.character{display:flex;align-items:center;justify-content:center;min-height:420px;background:linear-gradient(145deg,#344158,#151d2b);overflow:hidden}
+.character img{display:block;width:100%;height:440px;object-fit:contain}
+h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);line-height:1.6;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:#111927;border:1px solid #303d53;border-radius:12px;padding:13px}
+.item b{display:block;margin-bottom:5px}.status{font-size:11px;color:var(--cyan);letter-spacing:.4px}
+.bar{height:6px;background:#2b3548;border-radius:9px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:9px}
+.notice{margin-top:18px;border-left:3px solid var(--lime);padding:12px 14px;background:#26322966;color:#dce8d2;line-height:1.6;font-size:13px}
+footer{margin-top:20px;color:#8290a8;font-size:12px}
+a{color:var(--cyan)}
+@media(max-width:720px){main{padding:18px 12px 36px}.hero{grid-template-columns:1fr}.character{min-height:340px}.character img{height:370px}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand">MİÇO <span>STUDIO</span></div><div class="tag">RIG GELİŞTİRME · ÖNİZLEME</div></header>
+<h1>MİÇO'nun karakter rig çalışması</h1>
+<p class="lead">Bu ayrı sayfa, mevcut karakter tasarımını ve rig geliştirme sürecinin hangi aşamada olduğunu gösterir. Ana MİÇO Studio uygulamasından bağımsızdır.</p>
+<section class="hero">
+<div class="card character"><img src="../mico.webp" alt="MİÇO tam karakter referansı"></div>
+<div class="card">
+<h2>Geliştirme durumu</h2>
+<p class="muted">Karakterin hareket edebilmesi için görselin ayrı parçalara ayrılması, eklem noktalarının hizalanması ve katmanların aynı sahnede birleştirilmesi gerekiyor.</p>
+<div class="grid">
+<div class="item"><b>Alt gövde rig'i</b><span class="status">PROTOTİP HAZIR</span><div class="bar"><i style="width:70%"></i></div></div>
+<div class="item"><b>Kol parçaları</b><span class="status">AYRIŞTIRILDI</span><div class="bar"><i style="width:60%"></i></div></div>
+<div class="item"><b>Omuz / dirsek / bilek</b><span class="status">KALİBRASYON GEREKLİ</span><div class="bar"><i style="width:35%"></i></div></div>
+<div class="item"><b>Tam karakter birleşimi</b><span class="status">BEKLİYOR</span><div class="bar"><i style="width:15%"></i></div></div>
+</div>
+<div class="notice"><b>Önemli:</b> Bu sayfa şu an hareketli rig demosu değildir. Karakter görseli referans olarak sabittir. Kol ve bacak sistemleri henüz tek karakter üzerinde doğrulanmış biçimde birleştirilmedi.</div>
+</div>
+</section>
+<section class="card" style="margin-top:18px">
+<h2>Sonraki teknik adımlar</h2>
+<div class="grid">
+<div class="item"><b>01 · Nötr gövde</b><span class="muted">Kolları gövdeden ayrılmış temiz gövde katmanı.</span></div>
+<div class="item"><b>02 · Eklem hizası</b><span class="muted">Omuz, dirsek, bilek ve el pivotlarının kalibrasyonu.</span></div>
+<div class="item"><b>03 · Birleşik rig</b><span class="muted">Kol ve bacak hareketlerini aynı karakterde birleştirme.</span></div>
+<div class="item"><b>04 · Ana uygulama</b><span class="muted">Testler geçtikten sonra ayrı bir sürüm olarak aktarma.</span></div>
+</div>
+</section>
+<footer>MİÇO Studio · Bu geliştirme sayfası ana uygulamanın index.html dosyasını değiştirmez.</footer>
+</main></body></html>
