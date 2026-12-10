@@ -215,13 +215,14 @@ rigVoiceAudio.addEventListener('ended',()=>{
  document.getElementById('rigVoiceStatus').textContent='Konuşma tamamlandı.';
 });
 function sampleRigAudio(){
- if(!rigAudioAnalyser||rigVoiceAudio.paused){rigAudioLevel*=.82;return}
+ if(!rigAudioAnalyser||rigVoiceAudio.paused){rigAudioLevel*=.78;return}
  rigAudioAnalyser.getByteTimeDomainData(rigAudioData);let sum=0;
  for(let i=0;i<rigAudioData.length;i++){const v=(rigAudioData[i]-128)/128;sum+=v*v}
- const rms=Math.sqrt(sum/rigAudioData.length);rigAudioLevel=Math.max(0,Math.min(1,(rms-.018)*8));
+ const rms=Math.sqrt(sum/rigAudioData.length),target=Math.max(0,Math.min(1,(rms-.018)*8));
+ rigAudioLevel+=(target-rigAudioLevel)*(target>rigAudioLevel?.52:.24);
 }
 function drawRigFaceAnimation(ctx,motion,ms){
- const seconds=ms/1000,cycle=(seconds%3.8),blink=cycle>.02&&cycle<.16?Math.sin(Math.PI*(cycle-.02)/.14):0;
+ const seconds=ms/1000,cycle=(seconds%4.7),blink=cycle>.04&&cycle<.17?Math.sin(Math.PI*(cycle-.04)/.13):cycle>.23&&cycle<.33?.42*Math.sin(Math.PI*(cycle-.23)/.10):0;
  if(blink>0){
   ctx.save();ctx.globalAlpha=Math.min(1,blink*1.15);ctx.fillStyle='#c98761';
   [[218,213,241,238],[293,213,316,238]].forEach(b=>{ctx.beginPath();ctx.ellipse((b[0]+b[2])/2,(b[1]+b[3])/2,(b[2]-b[0])/2+2,(b[3]-b[1])/2+2,0,0,Math.PI*2);ctx.fill()});
