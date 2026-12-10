@@ -157,28 +157,35 @@ function drawRigArm(ctx,side,shoulderAngle,elbowAngle,wristAngle){
  ctx.translate(wrist[0]-elbow[0],wrist[1]-elbow[1]);ctx.rotate(wristAngle);drawRigLayer(ctx,hand,wrist[0],wrist[1]);ctx.restore();
 }
 function rigArmPose(mode,phase,k,side){
- const sign=side==='left'?1:-1;
- if(mode==='wave')return side==='right'?[-1.75*k,-.25*k,0]:[0,0,0];
- if(mode==='walk')return [Math.sin(phase+ (side==='left'?0:Math.PI))*.28*k,Math.max(0,Math.sin(phase+(side==='left'?0:Math.PI)))*.16*k,0];
- if(mode==='dance')return [sign*Math.sin(phase*2)*.55*k,Math.max(0,Math.sin(phase*2+(side==='left'?0:Math.PI)))*.35*k,Math.sin(phase*2)*.12*k];
- if(mode==='surprise')return [sign*.85*k,0,0];
- if(mode==='bounce')return [sign*Math.sin(phase*1.3)*.12*k,0,0];
- return [0,0,0];
+ const sign=side==='left'?1:-1,offset=side==='left'?0:Math.PI,p=phase+offset;
+ if(mode==='wave')return side==='right'?[-1.72*k,-.32*k,Math.sin(phase*3)*.08*k]:[.04*Math.sin(phase)*k,0,0];
+ if(mode==='walk')return [Math.sin(p)*.38*k,Math.max(0,Math.sin(p+Math.PI/2))*.12*k,0];
+ if(mode==='dance')return [sign*Math.sin(phase*2)*.62*k,Math.max(0,Math.sin(phase*2+offset))*.38*k,Math.sin(phase*2+offset)*.10*k];
+ if(mode==='surprise')return [sign*.88*k,-.08*k,0];
+ if(mode==='bounce')return [sign*Math.sin(phase*1.3)*.16*k,0,0];
+ return [Math.sin(phase*.5+offset)*.025*k,0,0];
 }
 function drawRigFrame(ms){
  const cv=document.getElementById('rigPreview'),cx=cv.getContext('2d'),motion=document.getElementById('rigMotion').value,k=+document.getElementById('rigIntensity').value/100,t=ms/1000,phase=t*Math.PI*2,g=Math.sin(phase);
  cx.clearRect(0,0,540,960);
  cx.save();
- if(motion==='bounce')cx.translate(0,-Math.abs(g)*24*k);
- if(motion==='walk'||motion==='dance'){
-  const factor=motion==='walk'?.34:.25;
-  drawRigLeg(cx,'left',g*factor*k,Math.max(0,-g)*(motion==='walk'?.48:.25)*k,0);
-  drawRigLeg(cx,'right',-g*factor*k,Math.max(0,g)*(motion==='walk'?.48:.25)*k,0);
+ if(motion==='bounce')cx.translate(0,-Math.abs(g)*20*k);
+ if(motion==='walk'){
+  const l=Math.sin(phase),r=Math.sin(phase+Math.PI),lf=Math.max(0,Math.cos(phase)),rf=Math.max(0,Math.cos(phase+Math.PI));
+  drawRigLeg(cx,'left',l*.40*k,lf*.58*k,-(l*.40+lf*.58)*.42*k);
+  drawRigLeg(cx,'right',r*.40*k,rf*.58*k,-(r*.40+rf*.58)*.42*k);
+ }else if(motion==='dance'){
+  const l=Math.sin(phase*2),r=Math.sin(phase*2+Math.PI);
+  drawRigLeg(cx,'left',l*.29*k,Math.max(0,l)*.22*k,-l*.12*k);
+  drawRigLeg(cx,'right',r*.29*k,Math.max(0,r)*.22*k,-r*.12*k);
  }else{
   drawRigLeg(cx,'left',0,0,0);drawRigLeg(cx,'right',0,0,0);
  }
- const leftArm=rigArmPose(motion,phase,k,'left'),rightArm=rigArmPose(motion,phase,k,'right');drawRigArm(cx,'left',...leftArm);drawRigArm(cx,'right',...rightArm);
- const joints=jointValues(),tp=joints.torsoPivot,hp=joints.headPivot,walkFactor=motion==='walk'?Math.sin(phase)*.035*k:motion==='dance'?Math.sin(phase*2)*.09*k:motion==='bounce'?Math.sin(phase*1.3)*.025*k:motion==='surprise'?Math.sin(phase*2)*.055*k:motion==='wave'?Math.sin(phase*1.5)*.045*k:Math.sin(phase*.5)*.008*k,headFactor=motion==='surprise'?Math.sin(phase*2)*.11*k:motion==='dance'?-Math.sin(phase*2)*.06*k:motion==='bounce'?Math.sin(phase*1.3)*.035*k:motion==='walk'?-Math.sin(phase)*.025*k:motion==='wave'?Math.sin(phase*1.5+.8)*.07*k:-Math.sin(phase*.5)*.018*k;
+ const leftArm=rigArmPose(motion,phase,k,'left'),rightArm=rigArmPose(motion,phase,k,'right');
+ drawRigArm(cx,'left',...leftArm);drawRigArm(cx,'right',...rightArm);
+ const joints=jointValues(),tp=joints.torsoPivot,hp=joints.headPivot;
+ const walkFactor=motion==='walk'?-Math.sin(phase)*.045*k:motion==='dance'?Math.sin(phase*2)*.075*k:motion==='bounce'?Math.sin(phase*1.3)*.025*k:motion==='surprise'?Math.sin(phase*2)*.055*k:motion==='wave'?Math.sin(phase*1.5)*.035*k:Math.sin(phase*.5)*.008*k;
+ const headFactor=motion==='surprise'?Math.sin(phase*2)*.11*k:motion==='dance'?-Math.sin(phase*2)*.065*k:motion==='bounce'?Math.sin(phase*1.3)*.035*k:motion==='walk'?-Math.sin(phase)*.035*k:motion==='wave'?Math.sin(phase*1.5+.8)*.06*k:-Math.sin(phase*.5)*.018*k;
  cx.save();cx.translate(tp[0],tp[1]);cx.rotate(walkFactor);drawRigLayer(cx,'torso.png',tp[0],tp[1]);cx.restore();
  cx.save();cx.translate(hp[0],hp[1]);cx.rotate(headFactor);drawRigLayer(cx,'head_normal.png',hp[0],hp[1]);cx.restore();cx.restore();
  drawJointGuides();
