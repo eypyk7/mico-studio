@@ -78,10 +78,8 @@ function updateRigSceneToggle(ready){
  const toggle=document.getElementById('useRigInScenes');
  toggle.disabled=!ready;
  if(!ready){
-  useRigInScenes=false;
   toggle.checked=false;
-  try{localStorage.setItem('mico-studio-use-rig','false')}catch(e){}
-  toggle.title='Önce 14 geçerli PNG katmanını yüklemelisin.';
+  toggle.title='Önce 14 geçerli PNG katmanını yüklemelisin. Önceki tercihin katmanlar geri yüklendiğinde korunur.';
  }else{
   toggle.checked=useRigInScenes;
   toggle.title='14 katman doğrulandı; ana sahnelerde katmanlı karakteri kullanabilirsin.';
