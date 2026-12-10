@@ -134,7 +134,7 @@ function renderRigChecklist(files){
   }
  });
 }
-const jointDefaults={leftHip:[215,470],rightHip:[325,470],leftKnee:[200,700],rightKnee:[345,700],leftAnkle:[164,850],rightAnkle:[375,850],torsoPivot:[270,335],headPivot:[270,185],leftShoulder:[174,270],leftElbow:[86,415],leftWrist:[44,476],rightShoulder:[366,270],rightElbow:[454,415],rightWrist:[496,476]};
+const jointDefaults={leftHip:[215,470],rightHip:[325,470],leftKnee:[200,700],rightKnee:[345,700],leftAnkle:[164,850],rightAnkle:[375,850],torsoPivot:[270,335],headPivot:[270,306],leftShoulder:[190,280],leftElbow:[118,410],leftWrist:[82,490],rightShoulder:[350,280],rightElbow:[422,410],rightWrist:[458,490]};
 function jointValues(){const out={};Object.keys(jointDefaults).forEach(k=>{out[k]=[+document.getElementById(k+'X').value,+document.getElementById(k+'Y').value]});return out}
 function persistJoints(){try{localStorage.setItem('mico-studio-joints',JSON.stringify(jointValues()))}catch(e){document.getElementById('rigStatus').textContent='Eklem ayarları otomatik kaydedilemedi.'}}
 function applyJointValues(j){Object.entries(jointDefaults).forEach(([k,p])=>{const v=j[k];if(Array.isArray(v)&&v.length===2&&Number.isFinite(Number(v[0]))&&Number.isFinite(Number(v[1]))){document.getElementById(k+'X').value=Math.max(0,Math.min(540,Number(v[0])));document.getElementById(k+'Y').value=Math.max(0,Math.min(960,Number(v[1])))}});persistJoints();refreshJointPreview()}
