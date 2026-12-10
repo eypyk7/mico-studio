@@ -230,10 +230,17 @@ function drawRigFaceAnimation(ctx,motion,ms){
   ctx.save();ctx.fillStyle='#c98761';ctx.beginPath();ctx.ellipse(270,280,20,13,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#49333a';ctx.beginPath();ctx.ellipse(270,280,6,9,0,0,Math.PI*2);ctx.fill();ctx.restore();
  }else if(motion==='talk'){
-  const mouth=rigAudioAnalyser&& !rigVoiceAudio.paused ? Math.min(1,rigAudioLevel*1.5) : .5+.5*Math.sin(ms/1000*Math.PI*7.2);
-  ctx.save();ctx.fillStyle='#c98761';ctx.beginPath();ctx.ellipse(270,280,22,10,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#713b3a';ctx.beginPath();ctx.ellipse(270,280,5+mouth*4,2+mouth*5,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#f0b5a0';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(270,281,4+mouth*4,.15,Math.PI-.15);ctx.stroke();ctx.restore();
+  const mouth=rigAudioAnalyser&&!rigVoiceAudio.paused?Math.min(1,rigAudioLevel*1.5):.5+.5*Math.sin(ms/1000*Math.PI*7.2);
+  const shape=mouth<.12?'closed':mouth<.38?'small':mouth<.70?'round':'wide';
+  const width=shape==='closed'?10:shape==='small'?12:shape==='round'?10:16;
+  const height=shape==='closed'?2:shape==='small'?4:shape==='round'?9:7;
+  ctx.save();ctx.fillStyle='#c98761';ctx.beginPath();ctx.ellipse(270,280,23,11,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#713b3a';ctx.beginPath();ctx.ellipse(270,280,width,height,0,0,Math.PI*2);ctx.fill();
+  if(shape==='wide'||shape==='round'){
+   ctx.save();ctx.beginPath();ctx.ellipse(270,280,width,height,0,0,Math.PI*2);ctx.clip();
+   ctx.fillStyle='#fff0dc';ctx.fillRect(270-width,279-height,2*width,Math.max(1,height*.28));ctx.restore();
+  }
+  ctx.strokeStyle='#f0b5a0';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(270-width,280);ctx.quadraticCurveTo(270,280+height+2,270+width,280);ctx.stroke();ctx.restore();
  }
 }
 function drawRigFrame(ms){
