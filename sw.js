@@ -1,4 +1,4 @@
-const CACHE = 'mico-studio-v2';
+const CACHE = 'mico-studio-v3';
 const APP_SHELL = [
   './',
   './index.html',
