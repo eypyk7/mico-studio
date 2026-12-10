@@ -70,8 +70,22 @@ async function clearSavedRigFiles(){
   document.getElementById('rigChecklist').innerHTML='';document.getElementById('rigStatus').textContent='Kayıtlı katmanlar silindi.';
   document.getElementById('rigStorageStatus').textContent='Bu cihazdaki rig katmanları silindi.';
   ['rigAssemble','rigDownload','rigPlay','rigRecord','backupRigPack'].forEach(id=>document.getElementById(id).disabled=true);
+  updateRigSceneToggle(false);
   document.getElementById('rigFiles').value='';
  }catch(e){document.getElementById('rigStorageStatus').textContent='Kayıtlı katmanlar silinemedi: '+e.message}
+}
+function updateRigSceneToggle(ready){
+ const toggle=document.getElementById('useRigInScenes');
+ toggle.disabled=!ready;
+ if(!ready){
+  useRigInScenes=false;
+  toggle.checked=false;
+  try{localStorage.setItem('mico-studio-use-rig','false')}catch(e){}
+  toggle.title='Önce 14 geçerli PNG katmanını yüklemelisin.';
+ }else{
+  toggle.checked=useRigInScenes;
+  toggle.title='14 katman doğrulandı; ana sahnelerde katmanlı karakteri kullanabilirsin.';
+ }
 }
 function renderRigChecklist(files){
  const run=++rigValidationRun;
@@ -114,6 +128,7 @@ function renderRigChecklist(files){
   });
   const ok=items.filter(x=>x.ok).length;
   document.getElementById('rigStatus').textContent=ok===14?'14/14 katman teknik kontrolden geçti. Nötr kompozit önizlemesi oluşturabilirsin.':ok+'/14 katman uygun. Eksik veya hatalı dosyaları düzelt.';
+  updateRigSceneToggle(ok===14);
   document.getElementById('rigAssemble').disabled=ok!==14;
   document.getElementById('backupRigPack').disabled=true;
   if(ok===14){
@@ -445,7 +460,7 @@ document.getElementById('downloadRigSpec').onclick=()=>{
  document.getElementById('rigStorageStatus').textContent='14 katman teknik rehberi ve mevcut eklem koordinatları indirildi.';
 };
 restoreRigFiles();
-document.getElementById('useRigInScenes').checked=useRigInScenes;document.getElementById('useRigInScenes').onchange=e=>{useRigInScenes=e.target.checked;localStorage.setItem('mico-studio-use-rig',String(useRigInScenes));draw(0);setStatus(useRigInScenes?'Ana sahnelerde katmanlı rig etkin.':'Ana sahnelerde yüklenen karakter görseli kullanılacak.')};
+document.getElementById('useRigInScenes').checked=useRigInScenes;updateRigSceneToggle(Object.keys(rigImages).length===14);document.getElementById('useRigInScenes').onchange=e=>{useRigInScenes=e.target.checked;localStorage.setItem('mico-studio-use-rig',String(useRigInScenes));draw(0);setStatus(useRigInScenes?'Ana sahnelerde katmanlı rig etkin.':'Ana sahnelerde yüklenen karakter görseli kullanılacak.')};
 
 function persistScenes(){try{localStorage.setItem('mico-studio-scenes',JSON.stringify(scenes))}catch(e){setStatus('Otomatik kayıt yapılamadı; depolama alanı dolu olabilir.')}}
 function current(){return scenes[active]}
