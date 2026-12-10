@@ -645,22 +645,22 @@ function draw(t){
   ctx.fill();
   ctx.restore();
 
-  ctx.save();
-  ctx.translate(x+lean,y+bob);
-  ctx.rotate(rot);
-
-  // Kamera derinliği ve perspektif
-  let depth=s.camera==='orbit'
-    ?Math.sin(phase*.6)*.07:0;
-
-  ctx.transform(1,0,depth,1,0,0);
-  ctx.scale(scale*squash,scale*(2-squash));
-
   if(useRigInScenes&&Object.keys(rigImages).length===14){
-    // Katmanlı karakter ana sahneye bağlandı; sahne hareketi eklem açılarını sürer.
-    ctx.translate(-270,-720);
+    // Rig katmanları sahne koordinatlarında çizilir; toplu karakter hareketi uygulanmaz.
     drawRigInScene(ctx,t,s);
-  }else if(hasImage){
+  }else{
+    ctx.save();
+    ctx.translate(x+lean,y+bob);
+    ctx.rotate(rot);
+
+    // Kamera derinliği ve perspektif
+    let depth=s.camera==='orbit'
+      ?Math.sin(phase*.6)*.07:0;
+
+    ctx.transform(1,0,depth,1,0,0);
+    ctx.scale(scale*squash,scale*(2-squash));
+
+    if(hasImage){
     let maxW=390,maxH=700;
 
     if(s.camera==='close'){
@@ -693,11 +693,12 @@ function draw(t){
     ctx.fillRect(-w/2,-h,w,h);
     ctx.restore();
 
-  }else{
-    drawPlaceholder();
-  }
+    }else{
+      drawPlaceholder();
+    }
 
-  ctx.restore();
+    ctx.restore();
+  }
 
   // Sinematik kenar gölgesi
   let v=ctx.createRadialGradient(
