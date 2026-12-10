@@ -4,11 +4,39 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10131c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MİÇO Studio"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>MİÇO Studio</title>
 <style>
 :root{--bg:#10131c;--panel:#1a2030;--panel2:#222b3e;--line:#303b52;--txt:#f5f7fb;--muted:#aab4c7;--lime:#b8f36b;--cyan:#73d8e8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:12px 14px;background:var(--panel2);color:var(--txt);font-weight:650}button.primary{background:var(--lime);color:#15200c}button.active{outline:2px solid var(--lime);background:#35432c}.app{max-width:980px;margin:auto;padding:16px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.brand{font-size:21px;font-weight:900;letter-spacing:.4px}.brand span{color:var(--lime)}.pill{font-size:11px;color:var(--lime);border:1px solid #536b3a;border-radius:30px;padding:6px 9px}.intro{color:var(--muted);font-size:13px;margin:0 0 14px}.workspace{display:grid;grid-template-columns:1fr;gap:14px}.preview{background:linear-gradient(145deg,#303a4e,#171d2b);border:1px solid var(--line);border-radius:20px;padding:12px}.previewHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:750}.canvasWrap{width:min(100%,380px);margin:auto;aspect-ratio:9/16;background:#5b4539;border-radius:13px;overflow:hidden;box-shadow:0 14px 35px #0007}canvas{width:100%;height:100%;display:block}.previewFoot{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:10px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}.panel h2{font-size:16px;margin:0 0 12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}input[type=text],select{width:100%;border:1px solid var(--line);background:#111725;color:var(--txt);border-radius:10px;padding:11px}input[type=range]{width:100%;accent-color:var(--lime)}input[type=file]{width:100%;font-size:12px;color:var(--muted)}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions button{min-height:48px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.timeline{display:flex;gap:8px;overflow:auto;padding:4px 0 8px}.scene{min-width:112px;text-align:left;border:1px solid var(--line);background:#121927}.scene small{display:block;color:var(--muted);font-weight:400;margin-top:4px}.scene.selected{border-color:var(--lime)}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.status{font-size:12px;color:var(--cyan);min-height:18px;margin-top:8px}.footer{font-size:11px;color:#8290a8;text-align:center;margin:18px 0}.hidden{display:none!important}@media(min-width:760px){.workspace{grid-template-columns:minmax(300px,420px) 1fr;align-items:start}.canvasWrap{width:min(100%,340px)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls .wide{grid-column:1/-1}}
-.rig-layer-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-top:12px}.rig-layer-card{min-width:0;padding:7px;border:1px solid var(--line);border-radius:10px;background:#101725}.rig-layer-card canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;background-color:#172235;background-image:linear-gradient(45deg,#223149 25%,transparent 25%),linear-gradient(-45deg,#223149 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#223149 75%),linear-gradient(-45deg,transparent 75%,#223149 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}.rig-layer-card span{display:block;margin-top:6px;font-size:11px;line-height:1.3;overflow-wrap:anywhere;color:var(--muted)}</style></head><body>
+.rig-layer-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-top:12px}.rig-layer-card{min-width:0;padding:7px;border:1px solid var(--line);border-radius:10px;background:#101725}.rig-layer-card canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;background-color:#172235;background-image:linear-gradient(45deg,#223149 25%,transparent 25%),linear-gradient(-45deg,#223149 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#223149 75%),linear-gradient(-45deg,transparent 75%,#223149 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}.rig-layer-card span{display:block;margin-top:6px;font-size:11px;line-height:1.3;overflow-wrap:anywhere;color:var(--muted)}
+/* AI command studio */
+.ai-studio{background:linear-gradient(145deg,#202b40,#151c2b);border:1px solid #52627e;border-radius:20px;padding:16px;margin:0 0 14px}
+.ai-studio h1{font-size:22px;margin:0 0 7px}.ai-studio .lead{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+.ai-studio textarea{width:100%;min-height:132px;resize:vertical;border:1px solid #46536b;background:#0e1522;color:var(--txt);border-radius:13px;padding:13px;font:inherit;line-height:1.5}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.ai-grid label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+.ai-grid select{width:100%}.ai-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.ai-actions button{flex:1;min-width:150px}.ai-status{margin-top:12px;padding:11px;border-radius:11px;background:#0e1522;color:#c5d2e8;font-size:13px;line-height:1.5}
+.ai-note{font-size:11px;color:#9ba9bf;line-height:1.5;margin:10px 0 0}.ai-video{width:100%;max-height:520px;background:#080b11;border-radius:12px;margin-top:12px}
+@media(max-width:420px){.ai-grid{grid-template-columns:1fr}}
+</style></head><body>
 <div class="app">
  <header class="top"><div class="brand">MİÇO <span>STUDIO</span></div><div class="row" style="flex:0 0 auto;gap:6px"><div id="connectionState" class="pill" role="status" aria-live="polite">BAĞLANIYOR</div><div class="pill">ANIMATION LAB · V2</div></div></header>
  <p class="intro">Karakterini yükle · Hareket seç · Sahne oluştur · Videonu kaydet. Temel animasyonlar cihazında çalışır.</p>
- <main class="workspace">
+ 
+<section class="ai-studio" aria-labelledby="aiTitle">
+ <div class="pill" style="display:inline-block;margin-bottom:10px">YENİ · KOMUTLA VİDEO</div>
+ <h1 id="aiTitle">Ne videosu istiyorsun?</h1>
+ <p class="lead">Hikâyeni normal bir cümleyle anlat. Hedefimiz sahneleri, karakter hareketlerini ve kamera dilini yapay zekânın hazırlaması.</p>
+ <label for="aiPrompt" style="display:block;font-size:12px;color:var(--muted);margin:0 0 7px">Video komutun</label>
+ <textarea id="aiPrompt" maxlength="1000" placeholder="Örnek: MİÇO parkta yürürken arkasından bir ses duysun. Korkuyla dönsün, gölgesini görünce şaşırsın ve komik şekilde kaçsın. Gerçekçi 3D animasyon, doğal yüz ifadeleri ve sinematik kamera olsun."></textarea>
+ <div class="ai-grid">
+  <div><label for="aiDuration">Video süresi</label><select id="aiDuration"><option value="5" selected>5 saniye · ilk deneme</option><option value="10">10 saniye</option></select></div>
+  <div><label for="aiRatio">Video formatı</label><select id="aiRatio"><option value="720:1280" selected>9:16 · Shorts / Reels</option><option value="1280:720">16:9 · YouTube</option></select></div>
+ </div>
+ <div class="field"><label for="aiAccessCode">Özel erişim kodu (sunucu kurulumunda belirleyeceğiz)</label><input id="aiAccessCode" type="password" autocomplete="off" placeholder="Erişim kodu"></div>
+ <div class="ai-actions"><button id="aiGenerate" class="primary" type="button">✨ Komutumdan video oluştur</button><button id="aiExample" type="button">Örnek komut yaz</button></div>
+ <div id="aiStatus" class="ai-status" role="status" aria-live="polite">Video üretim sunucusu henüz bağlanmadı. Önce güvenli API kurulumu tamamlanmalı.</div>
+ <video id="aiVideo" class="ai-video" controls playsinline hidden></video>
+ <p class="ai-note">API anahtarı bu sayfaya yazılmaz. Gerçek üretim, bağlı video modelinin kapasitesine ve kullanım ücretine bağlıdır. İlk sürüm kısa deneme klipleri içindir; aynı karakterin sahneler boyunca tutarlılığını artırmak için referans görsel desteği sonraki aşamada eklenecek.</p>
+</section>
+\n  <main class="workspace">
   <section class="preview"><div class="previewHead"><span>Önizleme</span><span id="playState" class="pill">DURAKLATILDI</span></div><div class="canvasWrap"><canvas id="stage" width="540" height="960"></canvas></div><div class="field" style="margin:12px 0 4px"><label for="timelineSeek">Zaman çizelgesi · <b id="seekLabel">00:00 / 00:05</b></label><input id="timelineSeek" type="range" min="0" max="50" step="1" value="0" aria-label="Proje zaman çizelgesinde konum"></div><div class="row" style="margin:6px 0 2px"><button id="stepBack" aria-label="0,1 saniye geri">− 0,1 sn</button><button id="stepForward" aria-label="0,1 saniye ileri">＋ 0,1 sn</button></div><div class="previewFoot"><span>9:16 · Dikey video</span><span id="timeRead">00:00 / 00:05</span></div></section>
   <section class="controls">
    <div class="panel wide"><h2>1. Karakterin</h2><div class="field"><label>Karakter görselini seç (PNG / JPG / WEBP)</label><input id="upload" type="file" accept="image/*"></div><div class="row"><button id="defaultBtn">MİÇO'yu yükle</button><button id="fitBtn">Görseli sığdır</button></div><p class="hint">İpucu: Tam boy, arka planı sade bir karakter görseli en iyi sonucu verir. Görsel bu prototipte cihazında işlenir.</p></div>
@@ -805,4 +833,46 @@ const connectionBadge=document.getElementById('connectionState');
 function updateConnectionState(){const online=navigator.onLine;connectionBadge.textContent=online?'ÇEVRİMİÇİ':'ÇEVRİMDIŞI';connectionBadge.style.color=online?'var(--lime)':'#ffbd75';connectionBadge.style.borderColor=online?'#536b3a':'#805c36'}
 window.addEventListener('online',updateConnectionState);window.addEventListener('offline',updateConnectionState);updateConnectionState();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-</script></body></html>
+
+<script>
+(()=>{
+ const API_BASE='https://YOUR-WORKER-NAME.workers.dev';
+ const prompt=document.getElementById('aiPrompt'),status=document.getElementById('aiStatus'),generate=document.getElementById('aiGenerate'),video=document.getElementById('aiVideo');
+ if(!prompt||!status||!generate)return;
+ document.getElementById('aiExample').addEventListener('click',()=>{
+  prompt.value='MİÇO parkta yürürken çalıların arkasından tuhaf bir ses duyar. Kamera yüzüne yaklaşır; MİÇO şüpheyle arkasını döner, kendi gölgesini görünce şaşırır ve komik bir şekilde koşarak uzaklaşır. Tutarlı, sevimli 3D çizgi film karakteri; koyu kıvırcık saç, turkuaz bomber ceket, hardal sarısı tişört, siyah pantolon ve kırmızı ayakkabılar. Sinematik ışık, doğal hareketler ve etkileyici yüz ifadeleri.';
+  prompt.focus();
+ });
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ generate.addEventListener('click',async()=>{
+  const text=prompt.value.trim(),access=document.getElementById('aiAccessCode').value.trim();
+  if(text.length<12){status.textContent='Biraz daha ayrıntılı bir komut yaz.';return}
+  if(API_BASE.includes('YOUR-WORKER-NAME')){status.textContent='Sunucu adresi henüz tanımlanmadı. Güvenli sunucu kurulumu tamamlanınca buraya bağlanacak.';return}
+  if(!access){status.textContent='Özel erişim kodunu gir.';return}
+  generate.disabled=true;video.hidden=true;video.removeAttribute('src');status.textContent='Komut gönderiliyor…';
+  try{
+   const headers={'Content-Type':'application/json','Authorization':'Bearer '+access};
+   const res=await fetch(API_BASE+'/api/generate',{method:'POST',headers,body:JSON.stringify({prompt:text,duration:Number(document.getElementById('aiDuration').value),ratio:document.getElementById('aiRatio').value})});
+   const data=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(data.error||'Üretim isteği reddedildi.');
+   const taskId=data.taskId;if(!taskId)throw new Error('Sunucudan görev numarası gelmedi.');
+   status.textContent='Video üretimi başladı. İşlem sürerken bu sayfayı açık tutabilirsin.';
+   for(let i=0;i<90;i++){
+    await wait(5000);
+    const check=await fetch(API_BASE+'/api/tasks/'+encodeURIComponent(taskId),{headers:{'Authorization':'Bearer '+access}});
+    const state=await check.json().catch(()=>({}));
+    if(!check.ok)throw new Error(state.error||'Görev durumu okunamadı.');
+    if(state.status==='SUCCEEDED'){
+     video.src=API_BASE+'/api/video/'+encodeURIComponent(taskId);
+     video.hidden=false;status.textContent='Video hazır. Oynatıcıdan izleyebilirsin.';return;
+    }
+    if(state.status==='FAILED'){throw new Error(state.error||'Video üretimi tamamlanamadı.');}
+    status.textContent='Video hazırlanıyor… Durum: '+(state.status||'beklemede')+'.';
+   }
+   status.textContent='Üretim uzun sürüyor. Biraz sonra görev durumunu tekrar kontrol et.';
+  }catch(e){status.textContent='Üretim tamamlanamadı: '+e.message}
+  finally{generate.disabled=false}
+ });
+})();
+</script>
+</body></html>
