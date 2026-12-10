@@ -187,9 +187,31 @@ async function prepareRigAudio(){
   return true;
  }catch(err){document.getElementById('rigVoiceStatus').textContent='Ses analizi başlatılamadı: '+err.message;return false}
 }
-rigVoiceAudio.addEventListener('play',()=>{prepareRigAudio()});
-rigVoiceAudio.addEventListener('pause',()=>{if(rigVoiceAudio.ended)rigAudioLevel=0});
-rigVoiceAudio.addEventListener('ended',()=>{rigAudioLevel=0});
+rigVoiceAudio.addEventListener('play',async()=>{
+ await prepareRigAudio();
+ if(Object.keys(rigImages).length===14){
+  document.getElementById('rigMotion').value='talk';
+  if(!rigPlaying)startRig();
+  document.getElementById('rigVoiceStatus').textContent='Ses ve MİÇO animasyonu birlikte oynatılıyor.';
+ }else{
+  document.getElementById('rigVoiceStatus').textContent='Ses oynatılıyor. 14 karakter katmanını yüklediğinde animasyon da otomatik başlayacak.';
+ }
+});
+rigVoiceAudio.addEventListener('pause',()=>{
+ if(rigVoiceAudio.ended){rigAudioLevel=0;return}
+ rigPlaying=false;cancelAnimationFrame(rigFrame);
+ document.getElementById('rigPlay').disabled=Object.keys(rigImages).length!==14;
+ document.getElementById('rigStop').disabled=true;
+ if(Object.keys(rigImages).length===14)drawRigFrame(rigVoiceAudio.currentTime*1000);
+ document.getElementById('rigVoiceStatus').textContent='Ses duraklatıldı; karakter animasyonu da durdu.';
+});
+rigVoiceAudio.addEventListener('ended',()=>{
+ rigAudioLevel=0;rigPlaying=false;cancelAnimationFrame(rigFrame);
+ document.getElementById('rigPlay').disabled=Object.keys(rigImages).length!==14;
+ document.getElementById('rigStop').disabled=true;
+ if(Object.keys(rigImages).length===14)drawRigFrame(rigVoiceAudio.duration*1000);
+ document.getElementById('rigVoiceStatus').textContent='Konuşma tamamlandı.';
+});
 function sampleRigAudio(){
  if(!rigAudioAnalyser||rigVoiceAudio.paused){rigAudioLevel*=.82;return}
  rigAudioAnalyser.getByteTimeDomainData(rigAudioData);let sum=0;
