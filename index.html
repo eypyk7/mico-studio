@@ -156,8 +156,17 @@ function drawRigArm(ctx,side,shoulderAngle,elbowAngle,wristAngle){
  ctx.translate(elbow[0]-shoulder[0],elbow[1]-shoulder[1]);ctx.rotate(elbowAngle);drawRigLayer(ctx,lower,elbow[0],elbow[1]);
  ctx.translate(wrist[0]-elbow[0],wrist[1]-elbow[1]);ctx.rotate(wristAngle);drawRigLayer(ctx,hand,wrist[0],wrist[1]);ctx.restore();
 }
+function rigWalkLegPose(phase,k,side){
+ const cycle=phase+(side==='right'?Math.PI:0);
+ const stride=Math.sin(cycle);
+ const swing=Math.max(0,Math.cos(cycle));
+ const hip=stride*.30*k;
+ const knee=swing*.58*k;
+ const ankle=-(hip+knee)*.72;
+ return [hip,knee,ankle];
+}
 function rigArmPose(mode,phase,k,side){
- const sign=side==='left'?1:-1,offset=side==='left'?0:Math.PI,p=phase+offset;
+ const sign=side==='left'?1:-1,offset=side==='left'?0:Math.PI,p=phase+(mode==='walk'?(side==='left'?Math.PI:0):offset);
  if(mode==='wave')return side==='right'?[-1.72*k,-.32*k,Math.sin(phase*3)*.08*k]:[.04*Math.sin(phase)*k,0,0];
  if(mode==='walk')return [Math.sin(p)*.38*k,Math.max(0,Math.sin(p+Math.PI/2))*.12*k,0];
  if(mode==='dance')return [sign*Math.sin(phase*2)*.62*k,Math.max(0,Math.sin(phase*2+offset))*.38*k,Math.sin(phase*2+offset)*.10*k];
@@ -272,9 +281,8 @@ function drawRigFrame(ms){
  cx.save();
  if(motion==='bounce')cx.translate(0,-Math.abs(g)*20*k);
  if(motion==='walk'){
-  const l=Math.sin(phase),r=Math.sin(phase+Math.PI),lf=Math.max(0,Math.cos(phase)),rf=Math.max(0,Math.cos(phase+Math.PI));
-  drawRigLeg(cx,'left',l*.40*k,lf*.58*k,-(l*.40+lf*.58)*.42*k);
-  drawRigLeg(cx,'right',r*.40*k,rf*.58*k,-(r*.40+rf*.58)*.42*k);
+  drawRigLeg(cx,'left',...rigWalkLegPose(phase,k,'left'));
+  drawRigLeg(cx,'right',...rigWalkLegPose(phase,k,'right'));
  }else if(motion==='dance'){
   const l=Math.sin(phase*2),r=Math.sin(phase*2+Math.PI);
   drawRigLeg(cx,'left',l*.29*k,Math.max(0,l)*.22*k,-l*.12*k);
@@ -583,11 +591,15 @@ function drawRigInScene(target,ms,scene){
  const k=scene.intensity/100,phase=ms/1000*Math.PI*2,g=Math.sin(phase);
  const mode=scene.motion;
  let leftHip=0,rightHip=0,leftKnee=0,rightKnee=0;
- if(mode==='walk'){leftHip=g*.34*k;rightHip=-g*.34*k;leftKnee=Math.max(0,-g)*.48*k;rightKnee=Math.max(0,g)*.48*k}
- else if(mode==='dance'){leftHip=g*.25*k;rightHip=-g*.25*k;leftKnee=Math.max(0,-g)*.25*k;rightKnee=Math.max(0,g)*.25*k}
- else if(mode==='bounce'){leftHip=Math.sin(phase*1.3)*.10*k;rightHip=-leftHip}
- drawRigLeg(target,'left',leftHip,leftKnee,0);
- drawRigLeg(target,'right',rightHip,rightKnee,0);
+ if(mode==='walk'){
+  const l=rigWalkLegPose(phase,k,'left'),r=rigWalkLegPose(phase,k,'right');
+  drawRigLeg(target,'left',...l);drawRigLeg(target,'right',...r);
+ }else{
+  if(mode==='dance'){leftHip=g*.25*k;rightHip=-g*.25*k;leftKnee=Math.max(0,-g)*.25*k;rightKnee=Math.max(0,g)*.25*k}
+  else if(mode==='bounce'){leftHip=Math.sin(phase*1.3)*.10*k;rightHip=-leftHip}
+  drawRigLeg(target,'left',leftHip,leftKnee,0);
+  drawRigLeg(target,'right',rightHip,rightKnee,0);
+ }
  const leftArm=rigArmPose(mode,phase,k,'left'),rightArm=rigArmPose(mode,phase,k,'right');
  drawRigArm(target,'left',...leftArm);drawRigArm(target,'right',...rightArm);
  const joints=jointValues(),torsoPivot=joints.torsoPivot,headPivot=joints.headPivot;
