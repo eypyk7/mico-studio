@@ -749,7 +749,8 @@ function renderTimelineTime(globalMs){
   }
  }
  const seconds=Math.min(Math.floor(globalMs/1000),Math.floor(totalDuration()/1000));
- document.getElementById('timeRead').textContent=formatClock(globalMs)+' / '+formatClock(totalDuration());\n updateTimelineSeek(globalMs);
+ document.getElementById('timeRead').textContent=formatClock(globalMs)+' / '+formatClock(totalDuration());
+ updateTimelineSeek(globalMs);
 }
 function tick(now){if(!playing)return;elapsedMs=(now-startAt)*playbackSpeed;renderTimelineTime(elapsedMs);if(elapsedMs>=totalDuration()){elapsedMs=totalDuration();playing=false;document.getElementById('playState').textContent='TAMAMLANDI';document.getElementById('playBtn').textContent='▶ Baştan oynat';document.getElementById('pauseBtn').textContent='Ⅱ Duraklat';return}raf=requestAnimationFrame(tick)}
 function play(){if(playing)return;if(elapsedMs>=totalDuration())elapsedMs=0;playing=true;startAt=performance.now()-elapsedMs/playbackSpeed;document.getElementById('playState').textContent='OYNATIYOR';document.getElementById('playBtn').textContent='▶ Oynatılıyor';document.getElementById('pauseBtn').textContent='Ⅱ Duraklat';tick(performance.now())}
