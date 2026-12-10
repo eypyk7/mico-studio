@@ -205,6 +205,8 @@ rigVoiceAudio.addEventListener('pause',()=>{
  if(Object.keys(rigImages).length===14)drawRigFrame(rigVoiceAudio.currentTime*1000);
  document.getElementById('rigVoiceStatus').textContent='Ses duraklatıldı; karakter animasyonu da durdu.';
 });
+rigVoiceAudio.addEventListener('seeking',()=>{if(Object.keys(rigImages).length===14)drawRigFrame(rigVoiceAudio.currentTime*1000)});
+rigVoiceAudio.addEventListener('seeked',()=>{if(Object.keys(rigImages).length===14)drawRigFrame(rigVoiceAudio.currentTime*1000)});
 rigVoiceAudio.addEventListener('ended',()=>{
  rigAudioLevel=0;rigPlaying=false;cancelAnimationFrame(rigFrame);
  document.getElementById('rigPlay').disabled=Object.keys(rigImages).length!==14;
@@ -268,7 +270,7 @@ function drawRigFrame(ms){
  cx.save();cx.translate(hp[0],hp[1]);cx.rotate(headFactor);drawRigLayer(cx,'head_normal.png',hp[0],hp[1]);drawRigFaceAnimation(cx,motion,ms);cx.restore();cx.restore();
  drawJointGuides();
 }
-function rigTick(now){if(!rigPlaying)return;sampleRigAudio();drawRigFrame(now-rigStart);rigFrame=requestAnimationFrame(rigTick)}
+function rigTick(now){if(!rigPlaying)return;sampleRigAudio();const voicePlaying=rigVoiceAudio&&!rigVoiceAudio.paused;drawRigFrame(voicePlaying?rigVoiceAudio.currentTime*1000:now-rigStart);rigFrame=requestAnimationFrame(rigTick)}
 function startRig(){if(Object.keys(rigImages).length!==14)return;cancelAnimationFrame(rigFrame);rigPlaying=true;rigStart=performance.now();document.getElementById('rigPlay').disabled=true;document.getElementById('rigStop').disabled=false;document.getElementById('rigStatus').textContent='Rig animasyonu çalışıyor.';rigFrame=requestAnimationFrame(rigTick)}
 function stopRig(){rigPlaying=false;cancelAnimationFrame(rigFrame);cancelAnimationFrame(rigRecordRaf);if(rigRecorder&&rigRecorder.state!=='inactive')rigRecorder.stop();document.getElementById('rigPlay').disabled=Object.keys(rigImages).length!==14;document.getElementById('rigStop').disabled=true;if(Object.keys(rigImages).length===14){drawRigFrame(0);document.getElementById('rigStatus').textContent='Rig animasyonu durduruldu.'}}
 function startRigRecording(){
